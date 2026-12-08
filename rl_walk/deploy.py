@@ -8,6 +8,8 @@ Camera, tracker and IR link are hw_fig8's (brainbot_ws, tools/hw_fig8).
     python rl_walk/deploy.py --mode run --task track --shape circle --radius 0.15 --period 20
     python rl_walk/deploy.py --mode run --task track --shape figure8 --ax 0.25 --ay 0.15 --period 40 --loops 2
     python rl_walk/deploy.py --mode run --task track --shape path --path runs/paths/my_path.json --approach
+    python rl_walk/deploy.py --mode run --rig ../graspion-calibration/rig/rig_2026-12-08.json --bot 11 \
+        --map ../graspion-calibration/models/XDSqQ_11.json --n-goals 3     # graspion-calibration's current rig
 
 --task goal: --goals "0.3,0.3 0.6,0.4" or --n-goals N random points (training's margins, >= 10 cm from the robot).
 --task track (train_track.py's policy): a circle or figure-8 around --center (default the arena's), entered at the
@@ -326,6 +328,11 @@ def main():
     ap.add_argument("--out", default=str(HERE / "runs"))
     ap.add_argument("--preview-port", type=int, default=8080,
                     help="live view of the camera on http://localhost:<port>/ in dry and run mode, 0 = off")
+    ap.add_argument("--rig", help="dry and run on a graspion-calibration rig JSON (e.g. ../graspion-calibration/rig/"
+                                  "rig_2026-12-08.json): its camera, tracker and IR bridge instead of hw_fig8's")
+    ap.add_argument("--bot", default="11", help="--rig: the robot's key in that rig's bots table")
+    ap.add_argument("--map", help="grid map for rolling sightings forward (default data/grid_map_combined.json, "
+                                  "udZn9's; e.g. ../graspion-calibration/models/<robot>.json)")
     a = ap.parse_args()
 
     ref = None
@@ -359,11 +366,19 @@ def main():
     model = PPO.load(policy, device="cpu")
     approach = ref is not None and a.approach
     goal_model = PPO.load(str(HERE / "runs" / "ppo_goal.zip"), device="cpu") if approach else model
-    LR, cells = load_cells()
+    LR, cells = load_cells(a.map) if a.map else load_cells()
     out = pathlib.Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     stamp = time.strftime("%Y%m%d_%H%M%S")
-    rig = SimRig(a.randomize, a.seed, a.plant) if a.mode == "sim" else LiveRig(a, out, stamp)
+    if a.mode == "sim":
+        rig = SimRig(a.randomize, a.seed, a.plant)
+    elif a.rig:                                  # graspion-calibration's camera, tracker and IR bridge
+        sys.path.insert(0, str(pathlib.Path(a.rig).resolve().parents[1]))
+        from graspion_calib.policy_rig import CalibRig
+        rig = CalibRig(a.rig, a.bot, a.mode, out / f"rig_{a.task}_{a.mode}_{stamp}", port=a.port,
+                       view_port=a.preview_port)
+    else:
+        rig = LiveRig(a, out, stamp)
     rig.cmd_ms = a.cmd_ms
     rng = np.random.default_rng(a.seed)
     if ref is not None:
