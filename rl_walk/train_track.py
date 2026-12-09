@@ -64,6 +64,8 @@ def main():
     ap.add_argument("--residual", help="a plant correction fitted from robot logs (residual.py); training and "
                     "evaluation then run on the corrected plant")
     ap.add_argument("--switch-cost", type=float, default=0.3, help="reward taken off when the command changes")
+    ap.add_argument("--plants", nargs="+", help="grid maps of a fleet (e.g. ../graspion-calibration/models/*.json): "
+                    "each training episode draws one as its plant (PlantEnv's plants)")
     a = ap.parse_args()
 
     from stable_baselines3 import PPO
@@ -74,7 +76,8 @@ def main():
     path = os.path.join(OUT, f"ppo_{a.name}.zip")
     shapes = tuple(a.shapes.split(","))
     if not a.eval_only:
-        venv = make_vec_env(lambda: TrackEnv(shapes=shapes, switch_cost=a.switch_cost, residual=a.residual), n_envs=a.envs, vec_env_cls=SubprocVecEnv, seed=0)
+        venv = make_vec_env(lambda: TrackEnv(shapes=shapes, switch_cost=a.switch_cost, residual=a.residual,
+                                             plants=a.plants), n_envs=a.envs, vec_env_cls=SubprocVecEnv, seed=0)
         kw = dict(n_steps=512, batch_size=1024, gamma=0.99, gae_lambda=0.95, ent_coef=0.01, learning_rate=3e-4,
                   device="cpu")
         if a.init:

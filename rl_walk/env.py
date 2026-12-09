@@ -61,12 +61,15 @@ class PlantEnv(gym.Env):
     """The identified plant (module docstring), shared by GoalEnv and track_env.TrackEnv: 81 discrete actions,
     `pose` of the tag, time `t`, the last `n_hist` actions in `hist`."""
 
-    def __init__(self, randomize=True, n_hist=2, seed=None, ranges=None, residual=None):
+    def __init__(self, randomize=True, n_hist=2, seed=None, ranges=None, residual=None, plants=None):
         """ranges: overrides of RANDOM entries (train.py's stress tests outside the training ranges).
         residual: a correction of the plant fitted from robot logs (residual.py's json, or its dict): measured cell
         twists in place of the map's, a twist added during the first START seconds after a change of command, the
-        dead time and the noise level. The randomisation then spreads around the corrected plant."""
+        dead time and the noise level. The randomisation then spreads around the corrected plant.
+        plants: grid maps of several robots (paths of grid_lookup JSONs, e.g. graspion-calibration's models/): each
+        episode draws one as its map, and the randomisation spreads around it (a fleet instead of one robot)."""
         self.LR, self.cells0 = load_cells()
+        self.plants = None if not plants else [load_cells(str(p))[1] for p in plants]
         self.start0 = np.zeros_like(self.cells0)
         self.noise_sd, self.nominal, base = NOISE_SD, dict(NOMINAL), dict(RANDOM)
         if residual is not None:
@@ -95,6 +98,8 @@ class PlantEnv(gym.Env):
         """A new plant for the episode; the subclass sets `pose` afterwards."""
         if seed is not None:
             self.rng = np.random.default_rng(seed)
+        if self.plants:
+            self.cells0 = self.plants[int(self.rng.integers(len(self.plants)))]
         self.p = {k: (self._sample(self.ranges[k]) if self.randomize else v) for k, v in self.nominal.items()}
         self.cells = self.cells0 + self.p["cell_err"] * self.rng.normal(0, CELL_SD, self.cells0.shape)
         self.cells[0] = 0.0
@@ -147,8 +152,9 @@ class GoalEnv(PlantEnv):
     """Drive the tag to a goal within `goal_tol`; reward = progress [cm], -0.01 per tick, +10 on arrival,
     -10 on leaving the arena. Episodes last at most `t_max` seconds."""
 
-    def __init__(self, randomize=True, goal_tol=0.03, t_max=30.0, n_hist=2, seed=None, ranges=None, residual=None):
-        super().__init__(randomize, n_hist, seed, ranges, residual)
+    def __init__(self, randomize=True, goal_tol=0.03, t_max=30.0, n_hist=2, seed=None, ranges=None, residual=None,
+                 plants=None):
+        super().__init__(randomize, n_hist, seed, ranges, residual, plants)
         self.observation_space = gym.spaces.Box(-np.inf, np.inf, (9 + 2 * n_hist,), np.float32)
         self.goal_tol, self.t_max = goal_tol, t_max
 
