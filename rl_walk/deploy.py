@@ -302,7 +302,8 @@ def main():
                     help="--task track: first drive to the start of the reference with the goal policy")
     ap.add_argument("--stop-file", help="stop the run as soon as this file exists")
     ap.add_argument("--radius", type=float, default=0.15, help="circle radius [m]")
-    ap.add_argument("--ccw", action="store_true", help="circle: counter-clockwise (default clockwise)")
+    ap.add_argument("--ccw", action="store_true", help="circle: counter-clockwise (default clockwise); figure-8: "
+                                                       "run it backwards (Figure8 direction -1)")
     ap.add_argument("--ax", type=float, default=0.25, help="figure-8 half width in x [m]")
     ap.add_argument("--ay", type=float, default=0.15, help="figure-8 half height in y [m]")
     ap.add_argument("--period", type=float, help="time per lap [s] (default: circle 20, figure-8 40)")
@@ -349,8 +350,8 @@ def main():
             ref = Circle(cx, cy, a.radius, a.period or 20.0, 1 if a.ccw else -1)
             label = f"circle r {a.radius * 100:.0f} cm, {'counter-' if a.ccw else ''}clockwise, {ref.T:.0f} s per lap"
         else:
-            ref = Figure8(cx, cy, a.ax, a.ay, a.period or 40.0)
-            label = f"figure-8 {200 * a.ax:.0f} x {200 * a.ay:.0f} cm, {ref.T:.0f} s per lap"
+            ref = Figure8(cx, cy, a.ax, a.ay, a.period or 40.0, -1 if a.ccw else 1)
+            label = f"figure-8 {200 * a.ax:.0f} x {200 * a.ay:.0f} cm, {ref.T:.0f} s per lap{', backwards' if a.ccw else ''}"
         rx, ry, _, rv, _ = ref.at(np.linspace(0, ref.T, 721))
         label += f", {100 * rv[rv > 0].min():.1f}-{100 * rv.max():.1f} cm/s"
         if (rx.min() < ARENA[0, 0] + EDGE or rx.max() > ARENA[0, 1] - EDGE or ry.min() < ARENA[1, 0] + EDGE
