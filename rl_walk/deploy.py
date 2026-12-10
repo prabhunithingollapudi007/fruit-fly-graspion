@@ -17,7 +17,8 @@ point nearest the robot, for --loops periods; the error is the distance to the r
 after the first 3 s. The run stops if the error passes 25 cm (the policy never trained beyond that).
 --shape path: a hand-drawn path (path_ui.py writes the json: points, speed, closed, w_max). An open path is run once
 from its first point, a closed one for --loops laps. --approach first drives to the start of the reference with the
-goal policy. --stop-file: the run stops as soon as that file exists (the path editor's Stop button).
+goal policy; --align then turns the robot to face the reference's direction there (task ids: 0 approach, 1 align,
+2 track). --stop-file: the run stops as soon as that file exists (the path editor's Stop button).
 Safety: stop when the tag is unseen for --unseen-stop s, abort after --abort-s; abort when the tag, the sighting
 brought up to now, or the pose after the commands in flight leaves the arena the policy was trained in; stop after
 --max-min minutes (full charge, first 10 min); Ctrl-C stops; every pwm line lasts --cmd-ms, so the robot stops by
@@ -262,6 +263,41 @@ class GoalTask:
         return "reached" if dist < self.tol else "timeout" if now - self.t0 > self.timeout else None
 
 
+class AlignTask:
+    """Turn nearly in place until the robot faces the reference's direction at its start, so that every run starts
+    the same way (the approach leaves the heading wherever the last run or the drive there left it). The turn cells
+    come from the map: per direction, of the cells turning at 0.8-2.0 rad/s (any >= 0.8 if none), the one with the
+    smallest radius v / |w|. Decided on the pose the commands in flight will reach."""
+
+    def __init__(self, ref, LR, cells, tol, timeout):
+        x, y, self.th = (float(v) for v in ref.at(0.0)[:3])
+        self.goal, self.tol, self.timeout = np.array([x, y]), tol, timeout
+        v, w = np.hypot(cells[:, 0], cells[:, 1]), cells[:, 2]
+        self.turn = {}
+        for s in (1, -1):
+            k = np.flatnonzero(s * w >= 0.8)
+            k = k[s * w[k] <= 2.0] if (s * w[k] <= 2.0).any() else k
+            self.turn[s] = int(k[np.argmin(v[k] / np.abs(w[k]))]) if len(k) else 0
+        self.err = math.pi
+        self.label = (f"align to {math.degrees(self.th):.0f} deg (within {math.degrees(tol):.0f}), turn cells "
+                      f"left {tuple(int(u) for u in LR[self.turn[1]])}, right {tuple(int(u) for u in LR[self.turn[-1]])}")
+
+    def start(self, now, pose):
+        self.t0 = now
+
+    def target(self, now):
+        return self.goal
+
+    def heading(self, pose):
+        self.err = (self.th - pose[2] + math.pi) % (2 * math.pi) - math.pi
+
+    def action(self):
+        return self.turn[1 if self.err > 0 else -1]
+
+    def outcome(self, dist, now):
+        return "reached" if abs(self.err) < self.tol else "timeout" if now - self.t0 > self.timeout else None
+
+
 class TrackTask:
     """Follow a reference for `duration` seconds, entered at the point nearest the robot."""
 
@@ -300,6 +336,10 @@ def main():
     ap.add_argument("--path", help="--shape path: json with points [[x, y], ...] in metres, speed [m/s], closed, w_max")
     ap.add_argument("--approach", action="store_true",
                     help="--task track: first drive to the start of the reference with the goal policy")
+    ap.add_argument("--align", action="store_true",
+                    help="with --approach: then turn to face the reference's direction before it starts (AlignTask)")
+    ap.add_argument("--align-tol", type=float, default=0.5, help="--align: heading tolerance [rad]")
+    ap.add_argument("--align-timeout", type=float, default=10.0, help="--align: give up and start anyway [s]")
     ap.add_argument("--stop-file", help="stop the run as soon as this file exists")
     ap.add_argument("--radius", type=float, default=0.15, help="circle radius [m]")
     ap.add_argument("--ccw", action="store_true", help="circle: counter-clockwise (default clockwise); figure-8: "
@@ -366,6 +406,8 @@ def main():
     policy = a.policy or str(HERE / "runs" / ("ppo_track.zip" if a.task == "track" else "ppo_goal.zip"))
     model = PPO.load(policy, device="cpu")
     approach = ref is not None and a.approach
+    if a.align and not approach:
+        raise SystemExit("--align needs --task track and --approach")
     goal_model = PPO.load(str(HERE / "runs" / "ppo_goal.zip"), device="cpu") if approach else model
     LR, cells = load_cells(a.map) if a.map else load_cells()
     out = pathlib.Path(a.out)
@@ -388,7 +430,7 @@ def main():
         x0, y0, th0 = (float(v) for v in ref.at(0.0)[:3])
         rig.env.pose = np.array([x0 + 0.03, y0, th0 + 0.3])
     fixed = [np.array([float(v) for v in g.split(",")]) for g in a.goals.split()] if a.goals else None
-    n_tasks = (2 if approach else 1) if ref is not None else len(fixed) if fixed else a.n_goals
+    n_tasks = (1 + approach + (approach and a.align)) if ref is not None else len(fixed) if fixed else a.n_goals
 
     stop_flag = {"stop": False}
     signal.signal(signal.SIGINT, lambda *_: stop_flag.__setitem__("stop", True))
@@ -408,6 +450,8 @@ def main():
         for gi in range(n_tasks):
             if ref is not None and approach and gi == 0:
                 task = GoalTask([float(v) for v in ref.at(0.0)[:2]], a.goal_tol, a.goal_timeout)
+            elif ref is not None and approach and a.align and gi == 1:
+                task = AlignTask(ref, LR, cells, a.align_tol, a.align_timeout)
             elif ref is not None:
                 task = TrackTask(ref, ref.T + 1.0 if getattr(ref, "open", False) else a.loops * ref.T, label)
             else:
@@ -455,6 +499,9 @@ def main():
                 best = min(best, dist)
                 if tracking and now - t_task > 3.0:
                     errs.append(dist)
+                aligning = isinstance(task, AlignTask)
+                if aligning:
+                    task.heading(ahead)
                 outcome = task.outcome(dist, now)
                 if outcome is not None:
                     if outcome == "lost":
@@ -462,7 +509,7 @@ def main():
                         stop_flag["stop"] = True
                     break
                 outcome = "aborted"
-                act = int((model if tracking or ref is None else goal_model).predict(
+                act = task.action() if aligning else int((model if tracking or ref is None else goal_model).predict(
                     task.obs(pose, now, LR[hist]), deterministic=True)[0])
                 L, R = LR[act].astype(int)
                 rig.send(act, L, R)
@@ -479,12 +526,16 @@ def main():
             rig.stop()
             took = now - t_task if t_task is not None else float("nan")
             results.append((outcome, took, best))
-            if not tracking:
-                print(f"  {outcome} after {took:.1f} s, closest {best * 100:.1f} cm", flush=True)
-            if not tracking and ref is not None and outcome != "reached" and not stop_flag["stop"]:
+            done_note = f"{outcome} after {took:.1f} s"
+            if isinstance(task, AlignTask):              # not aligned in time: the run starts anyway, noted
+                done_note += f", heading off {math.degrees(task.err):+.0f} deg"
+                print(f"  {done_note}, {best * 100:.1f} cm from the start", flush=True)
+            elif not tracking:
+                print(f"  {done_note}, closest {best * 100:.1f} cm", flush=True)
+            if isinstance(task, GoalTask) and ref is not None and outcome != "reached" and not stop_flag["stop"]:
                 reason = f"the start of the reference was not reached ({outcome})"
                 stop_flag["stop"] = True
-            log.writerow([f"{now:.3f}", gi, *[""] * 13, f"{outcome} after {took:.1f} s"])
+            log.writerow([f"{now:.3f}", gi, *[""] * 13, done_note])
             if stop_flag["stop"]:
                 break
             t_pause = time.monotonic()
