@@ -68,6 +68,35 @@ class SimRig:
         pass
 
 
+class FleetSimRig:
+    """--fleet --mode sim: the fleet study's plant (fleet_env) for one robot table in place of camera and IR: any
+    integer drive pair, bilinear between levels; randomised as in its training (unit gains only with --randomize)."""
+
+    def __init__(self, table_path, seed, randomize):
+        from fleet_env import FleetTrackEnv, Robot, load_table
+        self.env = FleetTrackEnv([Robot(load_table(table_path), [0, 0], [[0, 0]])], [], arm="Z",
+                                 randomize=randomize, seed=seed)
+        self.env.reset(seed=seed)
+        x0, y0 = ARENA.mean(1)
+        self.env.pose = np.array([x0 - 0.15, y0 - 0.1, 0.0])
+
+    def pose(self, tick):
+        return self.env.t, tuple(self.env.pose), 0.0
+
+    def send(self, a, L, R):
+        self.env._advance(int(L), int(R))
+
+    def stop(self):
+        for _ in range(3):
+            self.env._advance(0, 0)
+
+    def set_view(self, **kw):
+        pass
+
+    def close(self):
+        pass
+
+
 class LiveRig:
     """hw_fig8's camera, tracker and IR link (brainbot_ws)."""
 
@@ -221,13 +250,14 @@ class LiveRig:
 # ------------------------------------------------------------------------------------------------------------- main
 def roll(pose, t0, t1, sent, cells, delay):
     """Pose at t1 from the pose at t0 with the commands sent (t_send, action), each acting from t_send + delay
-    until the next one does: brings a stale sighting up to now, or now to now + delay."""
+    until the next one does: brings a stale sighting up to now, or now to now + delay. action: an index into cells,
+    or (--fleet) the command's twist itself."""
     p = np.array(pose, float)
     for i, (ts, act) in enumerate(sent):
         a0 = max(t0, ts + delay)
         a1 = min(t1, sent[i + 1][0] + delay if i + 1 < len(sent) else t1)
         if a1 > a0:
-            p = GreedyMap._arc(p, cells[act], a1 - a0)
+            p = GreedyMap._arc(p, cells[act] if isinstance(act, (int, np.integer)) else np.asarray(act), a1 - a0)
     return tuple(p)
 
 
@@ -269,7 +299,8 @@ class AlignTask:
     come from the map: per direction, of the cells turning at 0.8-2.0 rad/s (any >= 0.8 if none), the one with the
     smallest radius v / |w|. Decided on the pose the commands in flight will reach."""
 
-    def __init__(self, ref, LR, cells, tol, timeout):
+    def __init__(self, ref, LR, cells, tol, timeout, fixed=None):
+        """fixed: {+1: index of the left-turn cell, -1: of the right-turn cell} in place of the map's choice."""
         x, y, self.th = (float(v) for v in ref.at(0.0)[:3])
         self.goal, self.tol, self.timeout = np.array([x, y]), tol, timeout
         v, w = np.hypot(cells[:, 0], cells[:, 1]), cells[:, 2]
@@ -278,6 +309,8 @@ class AlignTask:
             k = np.flatnonzero(s * w >= 0.8)
             k = k[s * w[k] <= 2.0] if (s * w[k] <= 2.0).any() else k
             self.turn[s] = int(k[np.argmin(v[k] / np.abs(w[k]))]) if len(k) else 0
+        if fixed:
+            self.turn = dict(fixed)
         self.err = math.pi
         self.label = (f"align to {math.degrees(self.th):.0f} deg (within {math.degrees(tol):.0f}), turn cells "
                       f"left {tuple(int(u) for u in LR[self.turn[1]])}, right {tuple(int(u) for u in LR[self.turn[-1]])}")
@@ -319,6 +352,19 @@ class TrackTask:
 
     def outcome(self, dist, now):
         return "lost" if dist > LOST else "done" if now - self.t0 > self.duration else None
+
+
+class FleetTrackTask(TrackTask):
+    """--fleet: the fleet study's observation (fleet_env.actor_obs; the latent h for arm L, else zeros) and the
+    privileged part as zeros (the critic's, unused on the robot)."""
+
+    def __init__(self, ref, duration, label, h):
+        super().__init__(ref, duration, label)
+        self.h = np.asarray(h, float)
+
+    def obs(self, pose, now, prev_LR):
+        from fleet_env import N_PRIV, actor_obs
+        return np.r_[actor_obs(pose, self.ref, self.t_ref(now), prev_LR, self.h), np.zeros(N_PRIV)].astype(np.float32)
 
 
 def main():
@@ -374,6 +420,13 @@ def main():
     ap.add_argument("--bot", default="11", help="--rig: the robot's key in that rig's bots table")
     ap.add_argument("--map", help="grid map for rolling sightings forward (default data/grid_map_combined.json, "
                                   "udZn9's; e.g. ../graspion-calibration/models/<robot>.json)")
+    ap.add_argument("--fleet", action="store_true", help="--task track with a policy of the fleet-adaptation study "
+                    "(train_fleet.py): its observation, continuous or 81-cell actions, roll-forward through --map "
+                    "read bilinearly; needs --map")
+    ap.add_argument("--latent", help="--fleet, arm L: json with the robot's calibration latent h (calib.py)")
+    ap.add_argument("--align-cells", help='--align: fixed turn cells "L,R L,R" (a right turn L > R and a left turn '
+                                          'L < R) in place of the map\'s choice, e.g. "100,0 0,100"')
+    ap.add_argument("--plant-map", help="--fleet --mode sim: the simulated robot's table (default --map)")
     a = ap.parse_args()
 
     ref = None
@@ -410,10 +463,29 @@ def main():
         raise SystemExit("--align needs --task track and --approach")
     goal_model = PPO.load(str(HERE / "runs" / "ppo_goal.zip"), device="cpu") if approach else model
     LR, cells = load_cells(a.map) if a.map else load_cells()
+    fleet_h, fixed_turn = None, None
+    if a.fleet:
+        if not a.map or a.task != "track":
+            raise SystemExit("--fleet needs --task track and --map")
+        import json
+        from fleet_env import LR81, bilinear, load_table, to_drive
+        Tmap = load_table(a.map)
+        fleet_h = json.load(open(a.latent))["h"] if a.latent else [0.0, 0.0]
+        fleet_cont = model.action_space.shape == (2,)
+    if a.align_cells:
+        fixed_turn = {}
+        for pair in a.align_cells.split():
+            L_, R_ = (int(v) for v in pair.split(","))
+            k = int(np.flatnonzero((LR[:, 0] == L_) & (LR[:, 1] == R_))[0])
+            fixed_turn[1 if L_ < R_ else -1] = k
+        if set(fixed_turn) != {1, -1}:
+            raise SystemExit("--align-cells needs one right-turn cell (L > R) and one left-turn cell (L < R)")
     out = pathlib.Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     stamp = time.strftime("%Y%m%d_%H%M%S")
-    if a.mode == "sim":
+    if a.mode == "sim" and a.fleet:
+        rig = FleetSimRig(a.plant_map or a.map, a.seed, a.randomize)
+    elif a.mode == "sim":
         rig = SimRig(a.randomize, a.seed, a.plant)
     elif a.rig:                                  # graspion-calibration's camera, tracker and IR bridge
         sys.path.insert(0, str(pathlib.Path(a.rig).resolve().parents[1]))
@@ -438,8 +510,10 @@ def main():
     log = csv.writer(log_f)
     # x, y, yaw: the pose the policy saw (the sighting rolled forward by pose_age with the model); sx, sy, syaw:
     # the sighting itself, taken at t - pose_age (what residual.py fits)
+    # tref: the reference time of the moment; srx, sry: the reference at the sighting's time (t - pose_age), which
+    # the camera scorer compares with (sx, sy)
     log.writerow(["t", "task", "tx", "ty", "x", "y", "yaw", "pose_age", "dist", "action", "L", "R", "sx", "sy",
-                  "syaw", "note"])
+                  "syaw", "tref", "srx", "sry", "note"])
     print(f"log: {log_f.name}", flush=True)
     print(f"{a.mode}: policy {policy}, tick {a.tick:.2f} s, arena x {ARENA[0, 0]:.3f}..{ARENA[0, 1]:.3f}"
           f" y {ARENA[1, 0]:.3f}..{ARENA[1, 1]:.3f} m", flush=True)
@@ -451,12 +525,16 @@ def main():
             if ref is not None and approach and gi == 0:
                 task = GoalTask([float(v) for v in ref.at(0.0)[:2]], a.goal_tol, a.goal_timeout)
             elif ref is not None and approach and a.align and gi == 1:
-                task = AlignTask(ref, LR, cells, a.align_tol, a.align_timeout)
+                task = AlignTask(ref, LR, cells, a.align_tol, a.align_timeout, fixed_turn)
+            elif ref is not None and a.fleet:
+                task = FleetTrackTask(ref, ref.T + 1.0 if getattr(ref, "open", False) else a.loops * ref.T, label,
+                                      fleet_h)
             elif ref is not None:
                 task = TrackTask(ref, ref.T + 1.0 if getattr(ref, "open", False) else a.loops * ref.T, label)
             else:
                 task = GoalTask(fixed[gi] if fixed else random_goal(rng, pose), a.goal_tol, a.goal_timeout)
             hist = [0, 0]
+            prev_LR = (0, 0)
             sent = [(-1e9, 0)]                            # (time sent, action), for roll()
             t_task, best, outcome = None, float("inf"), "aborted"
             print(f"{gi + 1}/{n_tasks}: {task.label}", flush=True)
@@ -475,8 +553,9 @@ def main():
                 if pose is None or age > a.unseen_stop:
                     rig.stop()
                     hist = [0, 0]
+                    prev_LR = (0, 0)
                     sent.append((now, 0))
-                    log.writerow([f"{now:.3f}", gi, *[""] * 13, f"tag unseen {age:.1f} s: stop"])
+                    log.writerow([f"{now:.3f}", gi, *[""] * 16, f"tag unseen {age:.1f} s: stop"])
                     if age > a.abort_s:
                         reason = f"tag unseen for {a.abort_s:.0f} s"
                         stop_flag["stop"] = True
@@ -509,19 +588,35 @@ def main():
                         stop_flag["stop"] = True
                     break
                 outcome = "aborted"
-                act = task.action() if aligning else int((model if tracking or ref is None else goal_model).predict(
-                    task.obs(pose, now, LR[hist]), deterministic=True)[0])
-                L, R = LR[act].astype(int)
+                if a.fleet and tracking:                  # the fleet study's policy: any integer drive pair
+                    out_a = model.predict(task.obs(pose, now, prev_LR), deterministic=True)[0]
+                    L, R = ((to_drive(out_a[0]), to_drive(out_a[1])) if fleet_cont
+                            else tuple(int(v) for v in LR81[int(out_a)]))
+                    act = 0 if (L, R) == (0, 0) else 1 + 1000 * L + R      # the rig's change key; 0 = stop
+                    tw = 0 if act == 0 else bilinear(Tmap, L, R)
+                else:
+                    act = task.action() if aligning else int((model if tracking or ref is None else goal_model)
+                                                             .predict(task.obs(pose, now, LR[hist]),
+                                                                      deterministic=True)[0])
+                    L, R = (int(v) for v in LR[act])
+                    tw = act
                 rig.send(act, L, R)
                 rig.set_view(target=(tx, ty), lines=[
                     f"{a.mode}  {gi + 1}/{n_tasks}: {task.label}",
                     f"{'error' if ref is not None else 'distance'} {dist * 100:5.1f} cm   command ({L}, {R})"
                     f"{'' if a.mode == 'run' else '  (not sent)'}   t {now - t_task:5.1f} s"])
-                hist = hist[1:] + [act]
-                sent = sent[-8:] + [(now, act)]
+                if not (a.fleet and tracking):
+                    hist = hist[1:] + [act]
+                prev_LR = (L, R)
+                sent = sent[-8:] + [(now, tw)]
+                tref = srx = sry = ""
+                if tracking:
+                    tr = task.t_ref(now)
+                    sr = task.ref.at(tr - age)
+                    tref, srx, sry = f"{tr:.4f}", f"{float(sr[0]):.5f}", f"{float(sr[1]):.5f}"
                 log.writerow([f"{now:.3f}", gi, f"{tx:.4f}", f"{ty:.4f}", f"{x:.5f}", f"{y:.5f}",
                               f"{yaw:.5f}", f"{age:.3f}", f"{dist:.4f}", act, L, R, f"{seen_pose[0]:.5f}",
-                              f"{seen_pose[1]:.5f}", f"{seen_pose[2]:.5f}", ""])
+                              f"{seen_pose[1]:.5f}", f"{seen_pose[2]:.5f}", tref, srx, sry, ""])
                 log_f.flush()
             rig.stop()
             took = now - t_task if t_task is not None else float("nan")
@@ -535,7 +630,7 @@ def main():
             if isinstance(task, GoalTask) and ref is not None and outcome != "reached" and not stop_flag["stop"]:
                 reason = f"the start of the reference was not reached ({outcome})"
                 stop_flag["stop"] = True
-            log.writerow([f"{now:.3f}", gi, *[""] * 13, done_note])
+            log.writerow([f"{now:.3f}", gi, *[""] * 16, done_note])
             if stop_flag["stop"]:
                 break
             t_pause = time.monotonic()
