@@ -1,0 +1,90 @@
+{
+ "plan": "graspion-calibration docs/fleet-adaptation-plan.md",
+ "name": "r2_Z_s0",
+ "round": 2,
+ "arm": "Z",
+ "seed": 0,
+ "steps": 7000000,
+ "steps_done": 7000000,
+ "converge": false,
+ "c": 0.3,
+ "actions": "continuous",
+ "envs": 16,
+ "ppo": {
+  "n_steps": 1024,
+  "batch_size": 4096,
+  "n_epochs": 10,
+  "gamma": 0.99,
+  "gae_lambda": 0.95,
+  "clip_range": 0.2,
+  "learning_rate": 0.0003,
+  "ent_coef": 0.0,
+  "device": "cpu",
+  "verbose": 0
+ },
+ "training_robots": [
+  "LJ7Cz_15",
+  "XDSqQ_11",
+  "DB_pK_12"
+ ],
+ "generated": 128,
+ "round_dir": "C:\\Users\\prabh\\FAU\\Phd\\Code\\graspion-calibration\\data\\2026-12-14_fleet_adaptation\\round_2",
+ "code_commit": "d1f7665ccd17a69df1c8061ce5f880e30be41838",
+ "code_dirty": true,
+ "files": {
+  "round.json": "13a758adb75feb97da6e3bc4a077470f12c41dba76ca4060613e3754733475d5",
+  "policy": "502ffff0fae42d7328ec9d6a7d0728b6d80a32f13d5d815fc20c11238ed569a1",
+  "checkpoint_at5000000": "eeac34b4bb18de7ca1a7187d57b7c2b8fe419aeeaded33c508985b51613f5f71"
+ },
+ "evaluations": [
+  {
+   "steps": 1000000,
+   "score_cm": 1.0940786909954408,
+   "lost": 0.0,
+   "changed": 0.8570617620345141,
+   "minutes": 4.615617827574412
+  },
+  {
+   "steps": 2000000,
+   "score_cm": 0.9373468452307077,
+   "lost": 0.0,
+   "changed": 0.8512715712988193,
+   "minutes": 9.314314476648967
+  },
+  {
+   "steps": 3000000,
+   "score_cm": 0.9084672548148695,
+   "lost": 0.0,
+   "changed": 0.8478088101725704,
+   "minutes": 13.825043841203053
+  },
+  {
+   "steps": 4000000,
+   "score_cm": 0.8769501044988665,
+   "lost": 0.0,
+   "changed": 0.8583106267029973,
+   "minutes": 18.68727693160375
+  },
+  {
+   "steps": 5000000,
+   "score_cm": 0.8501163596250091,
+   "lost": 0.0,
+   "changed": 0.8509309718437784,
+   "minutes": 23.725066769123078
+  },
+  {
+   "steps": 6000000,
+   "score_cm": 0.8784340109862161,
+   "lost": 0.0,
+   "changed": 0.8436080835603996,
+   "minutes": 28.304050815105438
+  },
+  {
+   "steps": 7000000,
+   "score_cm": 0.867478399449863,
+   "lost": 0.0,
+   "changed": 0.8493415077202543,
+   "minutes": 31.89481887817383
+  }
+ ]
+}

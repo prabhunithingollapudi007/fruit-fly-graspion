@@ -1,0 +1,124 @@
+{
+ "plan": "graspion-calibration docs/fleet-adaptation-plan.md",
+ "name": "sel_r1_Z0_c0.0",
+ "round": 1,
+ "arm": "Z0",
+ "seed": 0,
+ "steps": 12000000,
+ "steps_done": 12000000,
+ "converge": true,
+ "c": 0.0,
+ "actions": "continuous",
+ "envs": 16,
+ "ppo": {
+  "n_steps": 1024,
+  "batch_size": 4096,
+  "n_epochs": 10,
+  "gamma": 0.99,
+  "gae_lambda": 0.95,
+  "clip_range": 0.2,
+  "learning_rate": 0.0003,
+  "ent_coef": 0.0,
+  "device": "cpu",
+  "verbose": 0
+ },
+ "training_robots": [
+  "Y8Uif_16",
+  "fzZjN_13",
+  "udZn9_10"
+ ],
+ "generated": 0,
+ "round_dir": "C:\\Users\\prabh\\FAU\\Phd\\Code\\graspion-calibration\\data\\2026-12-14_fleet_adaptation\\round_1",
+ "code_commit": "6521302838bc7082657363e7db19e60ed73b0fb7",
+ "code_dirty": true,
+ "files": {
+  "round.json": "0639e414b38989b5c612dc4a17af76857c1cbe60b64126ec4728ef45d9315101",
+  "policy": "9197f56e590a4817f51a0629732f37657a06073cd1a5d3edb4c2c5b29c57d849"
+ },
+ "evaluations": [
+  {
+   "steps": 1000000,
+   "score_cm": 9.314216948978869,
+   "lost": 0.3333333333333333,
+   "changed": 0.9562081784386617,
+   "minutes": 4.918476907412211
+  },
+  {
+   "steps": 2000000,
+   "score_cm": 8.90534911332559,
+   "lost": 0.31666666666666665,
+   "changed": 0.9483726958525346,
+   "minutes": 9.485062332948049
+  },
+  {
+   "steps": 3000000,
+   "score_cm": 7.3039594282392235,
+   "lost": 0.25,
+   "changed": 0.9290308899413303,
+   "minutes": 13.750721943378448
+  },
+  {
+   "steps": 4000000,
+   "score_cm": 6.5030819728670535,
+   "lost": 0.21666666666666667,
+   "changed": 0.9197040657028439,
+   "minutes": 17.91998064517975
+  },
+  {
+   "steps": 5000000,
+   "score_cm": 6.0786631094881916,
+   "lost": 0.2,
+   "changed": 0.9289282621727836,
+   "minutes": 22.046390159924826
+  },
+  {
+   "steps": 6000000,
+   "score_cm": 3.3962801846557977,
+   "lost": 0.08333333333333333,
+   "changed": 0.9455454490693331,
+   "minutes": 26.086436545848848
+  },
+  {
+   "steps": 7000000,
+   "score_cm": 3.3606742860014767,
+   "lost": 0.08333333333333333,
+   "changed": 0.944208353569694,
+   "minutes": 30.240204441547395
+  },
+  {
+   "steps": 8000000,
+   "score_cm": 3.7329580574616315,
+   "lost": 0.1,
+   "changed": 0.9319235763309219,
+   "minutes": 34.41042265494664
+  },
+  {
+   "steps": 9000000,
+   "score_cm": 3.087102179359172,
+   "lost": 0.06666666666666667,
+   "changed": 0.9385045838790332,
+   "minutes": 38.54514452219009
+  },
+  {
+   "steps": 10000000,
+   "score_cm": 3.0129427971649316,
+   "lost": 0.06666666666666667,
+   "changed": 0.9403358342265095,
+   "minutes": 43.059354627132414
+  },
+  {
+   "steps": 11000000,
+   "score_cm": 2.9180977970919995,
+   "lost": 0.06666666666666667,
+   "changed": 0.9390040505122706,
+   "minutes": 47.589030992984775
+  },
+  {
+   "steps": 12000000,
+   "score_cm": 3.0014744028416227,
+   "lost": 0.06666666666666667,
+   "changed": 0.9351896017171476,
+   "minutes": 52.014018034935
+  }
+ ]
+}

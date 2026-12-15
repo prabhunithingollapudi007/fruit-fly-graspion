@@ -1,0 +1,89 @@
+{
+ "plan": "graspion-calibration docs/fleet-adaptation-plan.md",
+ "name": "r2_L_s1",
+ "round": 2,
+ "arm": "L",
+ "seed": 1,
+ "steps": 7000000,
+ "steps_done": 7000000,
+ "converge": false,
+ "c": 0.3,
+ "actions": "continuous",
+ "envs": 16,
+ "ppo": {
+  "n_steps": 1024,
+  "batch_size": 4096,
+  "n_epochs": 10,
+  "gamma": 0.99,
+  "gae_lambda": 0.95,
+  "clip_range": 0.2,
+  "learning_rate": 0.0003,
+  "ent_coef": 0.0,
+  "device": "cpu",
+  "verbose": 0
+ },
+ "training_robots": [
+  "LJ7Cz_15",
+  "XDSqQ_11",
+  "DB_pK_12"
+ ],
+ "generated": 128,
+ "round_dir": "C:\\Users\\prabh\\FAU\\Phd\\Code\\graspion-calibration\\data\\2026-12-14_fleet_adaptation\\round_2",
+ "code_commit": "d1f7665ccd17a69df1c8061ce5f880e30be41838",
+ "code_dirty": true,
+ "files": {
+  "round.json": "13a758adb75feb97da6e3bc4a077470f12c41dba76ca4060613e3754733475d5",
+  "policy": "f5ba9e69d26dc6e591ff90b6bdf6ff825155d8175b0d77742bac3a2db10c8d55"
+ },
+ "evaluations": [
+  {
+   "steps": 1000000,
+   "score_cm": 1.0604000301139351,
+   "lost": 0.0,
+   "changed": 0.9050295186194369,
+   "minutes": 3.6423019965489707
+  },
+  {
+   "steps": 2000000,
+   "score_cm": 0.9449563962867481,
+   "lost": 0.0,
+   "changed": 0.8939600363306085,
+   "minutes": 7.272670590877533
+  },
+  {
+   "steps": 3000000,
+   "score_cm": 0.8704634644777333,
+   "lost": 0.0,
+   "changed": 0.8889078110808356,
+   "minutes": 10.948949221769968
+  },
+  {
+   "steps": 4000000,
+   "score_cm": 0.8486818407693568,
+   "lost": 0.0,
+   "changed": 0.8974227974568574,
+   "minutes": 14.422654887040457
+  },
+  {
+   "steps": 5000000,
+   "score_cm": 0.8228288864260253,
+   "lost": 0.0,
+   "changed": 0.909343778383288,
+   "minutes": 18.072857749462127
+  },
+  {
+   "steps": 6000000,
+   "score_cm": 0.830249596672024,
+   "lost": 0.0,
+   "changed": 0.916382833787466,
+   "minutes": 21.745275557041168
+  },
+  {
+   "steps": 7000000,
+   "score_cm": 0.8404552424979056,
+   "lost": 0.0,
+   "changed": 0.9209241598546776,
+   "minutes": 25.454618807633718
+  }
+ ]
+}

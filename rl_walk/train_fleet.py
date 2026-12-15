@@ -10,7 +10,8 @@ GAE lambda 0.95, clip 0.2, learning rate 3e-4, no entropy bonus; 16 environments
 10 epochs. Every --chunk steps the policy is evaluated on the round's training robots (randomised as in training,
 fixed seeds): the benchmark figure-8 forward and backward, --n-eval episodes per robot and direction, each scored by
 its median error after the first 3 s (25 cm if lost). Writes runs/fleet/<name>.zip, checkpoints at --save-at,
-<name>.json (manifest: settings, files and sha256, code commit, the evaluations).
+<name>.json (manifest: settings, files and sha256, code commit, whether rl_walk's code differs from it (runs/
+left out), the sha256 of the code files, the evaluations).
 """
 import os
 
@@ -33,6 +34,7 @@ from track_env import Figure8
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "runs", "fleet")
+CODE_FILES = ("train_fleet.py", "fleet_env.py", "env.py", "track_env.py")   # hashed into the manifest
 
 
 def sha(path):
@@ -113,10 +115,11 @@ def main():
         model = PPO(PrivPolicy, venv, seed=a.seed, **ppo_kw)
     try:
         commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=HERE, text=True).strip()
-        dirty = bool(subprocess.check_output(["git", "status", "--porcelain", "rl_walk"], cwd=os.path.dirname(HERE),
-                                             text=True).strip())
+        dirty = bool(subprocess.check_output(["git", "status", "--porcelain", "--", "rl_walk",
+                                              ":(exclude)rl_walk/runs"], cwd=os.path.dirname(HERE), text=True).strip())
     except Exception:
         commit, dirty = "unknown", True
+    code = {f: sha(os.path.join(HERE, f)) for f in CODE_FILES}
     log, done, t0 = [], 0, time.time()
     saves = sorted(s for s in a.save_at if 0 < s < a.steps)
     while done < a.steps:
@@ -145,7 +148,7 @@ def main():
     manifest = dict(plan="graspion-calibration docs/fleet-adaptation-plan.md", name=name, round=rnd, arm=a.arm,
                     seed=a.seed, steps=a.steps, steps_done=done, converge=a.converge, c=a.c, actions=a.actions, envs=a.envs, ppo=ppo_kw,
                     training_robots=[r.name for r in plants], generated=len(gplants), round_dir=rdir,
-                    code_commit=commit, code_dirty=dirty, files=files, evaluations=log)
+                    code_commit=commit, code_dirty=dirty, code_sha256=code, files=files, evaluations=log)
     json.dump(manifest, open(os.path.join(OUT, f"{name}.json"), "w"), indent=1)
     print(f"wrote {path} and its manifest", flush=True)
 

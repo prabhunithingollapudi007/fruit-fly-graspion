@@ -1,0 +1,89 @@
+{
+ "plan": "graspion-calibration docs/fleet-adaptation-plan.md",
+ "name": "r2_Z0_s2",
+ "round": 2,
+ "arm": "Z0",
+ "seed": 2,
+ "steps": 7000000,
+ "steps_done": 7000000,
+ "converge": false,
+ "c": 0.3,
+ "actions": "continuous",
+ "envs": 16,
+ "ppo": {
+  "n_steps": 1024,
+  "batch_size": 4096,
+  "n_epochs": 10,
+  "gamma": 0.99,
+  "gae_lambda": 0.95,
+  "clip_range": 0.2,
+  "learning_rate": 0.0003,
+  "ent_coef": 0.0,
+  "device": "cpu",
+  "verbose": 0
+ },
+ "training_robots": [
+  "LJ7Cz_15",
+  "XDSqQ_11",
+  "DB_pK_12"
+ ],
+ "generated": 0,
+ "round_dir": "C:\\Users\\prabh\\FAU\\Phd\\Code\\graspion-calibration\\data\\2026-12-14_fleet_adaptation\\round_2",
+ "code_commit": "d1f7665ccd17a69df1c8061ce5f880e30be41838",
+ "code_dirty": true,
+ "files": {
+  "round.json": "13a758adb75feb97da6e3bc4a077470f12c41dba76ca4060613e3754733475d5",
+  "policy": "c37291fa5533357814f74b463914cad7bc2bb14cfa574f25b925bf831c74dc34"
+ },
+ "evaluations": [
+  {
+   "steps": 1000000,
+   "score_cm": 1.0521886747596707,
+   "lost": 0.0,
+   "changed": 0.9070731153496822,
+   "minutes": 3.666461431980133
+  },
+  {
+   "steps": 2000000,
+   "score_cm": 0.9316778677697505,
+   "lost": 0.0,
+   "changed": 0.8634196185286104,
+   "minutes": 7.315886914730072
+  },
+  {
+   "steps": 3000000,
+   "score_cm": 0.8616212809849041,
+   "lost": 0.0,
+   "changed": 0.841791553133515,
+   "minutes": 11.030479482809703
+  },
+  {
+   "steps": 4000000,
+   "score_cm": 0.853949609342416,
+   "lost": 0.0,
+   "changed": 0.8512715712988193,
+   "minutes": 14.726328412691752
+  },
+  {
+   "steps": 5000000,
+   "score_cm": 0.839770313303907,
+   "lost": 0.0,
+   "changed": 0.8507039055404177,
+   "minutes": 18.40603510141373
+  },
+  {
+   "steps": 6000000,
+   "score_cm": 0.802441580132281,
+   "lost": 0.0,
+   "changed": 0.8566643960036331,
+   "minutes": 22.201439932982126
+  },
+  {
+   "steps": 7000000,
+   "score_cm": 0.7966179068923,
+   "lost": 0.0,
+   "changed": 0.8700045413260672,
+   "minutes": 25.88089116811752
+  }
+ ]
+}

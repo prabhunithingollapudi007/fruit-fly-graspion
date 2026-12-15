@@ -1,0 +1,89 @@
+{
+ "plan": "graspion-calibration docs/fleet-adaptation-plan.md",
+ "name": "sel_r2_Z0_c0.1",
+ "round": 2,
+ "arm": "Z0",
+ "seed": 0,
+ "steps": 12000000,
+ "steps_done": 7000000,
+ "converge": true,
+ "c": 0.1,
+ "actions": "continuous",
+ "envs": 16,
+ "ppo": {
+  "n_steps": 1024,
+  "batch_size": 4096,
+  "n_epochs": 10,
+  "gamma": 0.99,
+  "gae_lambda": 0.95,
+  "clip_range": 0.2,
+  "learning_rate": 0.0003,
+  "ent_coef": 0.0,
+  "device": "cpu",
+  "verbose": 0
+ },
+ "training_robots": [
+  "LJ7Cz_15",
+  "XDSqQ_11",
+  "DB_pK_12"
+ ],
+ "generated": 0,
+ "round_dir": "C:\\Users\\prabh\\FAU\\Phd\\Code\\graspion-calibration\\data\\2026-12-14_fleet_adaptation\\round_2",
+ "code_commit": "6521302838bc7082657363e7db19e60ed73b0fb7",
+ "code_dirty": true,
+ "files": {
+  "round.json": "13a758adb75feb97da6e3bc4a077470f12c41dba76ca4060613e3754733475d5",
+  "policy": "1ab8e1cdb7baf1ee41aeee35969e0cd4fcfd2b416113a187ca9172ae1bd27743"
+ },
+ "evaluations": [
+  {
+   "steps": 1000000,
+   "score_cm": 0.975271247925295,
+   "lost": 0.0,
+   "changed": 0.9386353315168029,
+   "minutes": 4.127453088760376
+  },
+  {
+   "steps": 2000000,
+   "score_cm": 0.8619530963063256,
+   "lost": 0.0,
+   "changed": 0.916042234332425,
+   "minutes": 8.30201538403829
+  },
+  {
+   "steps": 3000000,
+   "score_cm": 0.8149049360347055,
+   "lost": 0.0,
+   "changed": 0.9284741144414169,
+   "minutes": 12.441086725393932
+  },
+  {
+   "steps": 4000000,
+   "score_cm": 0.7614013607602687,
+   "lost": 0.0,
+   "changed": 0.9260899182561307,
+   "minutes": 17.042987322807313
+  },
+  {
+   "steps": 5000000,
+   "score_cm": 0.7303017167689477,
+   "lost": 0.0,
+   "changed": 0.9268278837420527,
+   "minutes": 21.5704083998998
+  },
+  {
+   "steps": 6000000,
+   "score_cm": 0.7456965752507304,
+   "lost": 0.0,
+   "changed": 0.9231948228882834,
+   "minutes": 26.049321341514588
+  },
+  {
+   "steps": 7000000,
+   "score_cm": 0.7428942166240826,
+   "lost": 0.0,
+   "changed": 0.9245004541326067,
+   "minutes": 30.334621636072793
+  }
+ ]
+}

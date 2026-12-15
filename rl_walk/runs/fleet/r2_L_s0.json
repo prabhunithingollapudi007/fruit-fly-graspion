@@ -1,0 +1,89 @@
+{
+ "plan": "graspion-calibration docs/fleet-adaptation-plan.md",
+ "name": "r2_L_s0",
+ "round": 2,
+ "arm": "L",
+ "seed": 0,
+ "steps": 7000000,
+ "steps_done": 7000000,
+ "converge": false,
+ "c": 0.3,
+ "actions": "continuous",
+ "envs": 16,
+ "ppo": {
+  "n_steps": 1024,
+  "batch_size": 4096,
+  "n_epochs": 10,
+  "gamma": 0.99,
+  "gae_lambda": 0.95,
+  "clip_range": 0.2,
+  "learning_rate": 0.0003,
+  "ent_coef": 0.0,
+  "device": "cpu",
+  "verbose": 0
+ },
+ "training_robots": [
+  "LJ7Cz_15",
+  "XDSqQ_11",
+  "DB_pK_12"
+ ],
+ "generated": 128,
+ "round_dir": "C:\\Users\\prabh\\FAU\\Phd\\Code\\graspion-calibration\\data\\2026-12-14_fleet_adaptation\\round_2",
+ "code_commit": "d1f7665ccd17a69df1c8061ce5f880e30be41838",
+ "code_dirty": true,
+ "files": {
+  "round.json": "13a758adb75feb97da6e3bc4a077470f12c41dba76ca4060613e3754733475d5",
+  "policy": "44374319294d53d1ca04058cda6ee2e73840ff47fc0b30a723640a7c57ff3ff4"
+ },
+ "evaluations": [
+  {
+   "steps": 1000000,
+   "score_cm": 1.0255878948027406,
+   "lost": 0.0,
+   "changed": 0.9124659400544959,
+   "minutes": 3.57224661509196
+  },
+  {
+   "steps": 2000000,
+   "score_cm": 0.9475572093410709,
+   "lost": 0.0,
+   "changed": 0.8851044504995459,
+   "minutes": 7.142320589224497
+  },
+  {
+   "steps": 3000000,
+   "score_cm": 0.8786687002605171,
+   "lost": 0.0,
+   "changed": 0.8963442325158947,
+   "minutes": 10.704080625375111
+  },
+  {
+   "steps": 4000000,
+   "score_cm": 0.857624582823957,
+   "lost": 0.0,
+   "changed": 0.8876021798365122,
+   "minutes": 14.275963679949443
+  },
+  {
+   "steps": 5000000,
+   "score_cm": 0.8416635526080511,
+   "lost": 0.0,
+   "changed": 0.9020776566757494,
+   "minutes": 17.897631601492563
+  },
+  {
+   "steps": 6000000,
+   "score_cm": 0.7950233089298471,
+   "lost": 0.0,
+   "changed": 0.9153042688465032,
+   "minutes": 21.462748245398203
+  },
+  {
+   "steps": 7000000,
+   "score_cm": 0.80257445279164,
+   "lost": 0.0,
+   "changed": 0.9271684831970936,
+   "minutes": 24.87879874308904
+  }
+ ]
+}

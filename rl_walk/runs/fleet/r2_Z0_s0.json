@@ -1,0 +1,89 @@
+{
+ "plan": "graspion-calibration docs/fleet-adaptation-plan.md",
+ "name": "r2_Z0_s0",
+ "round": 2,
+ "arm": "Z0",
+ "seed": 0,
+ "steps": 7000000,
+ "steps_done": 7000000,
+ "converge": false,
+ "c": 0.3,
+ "actions": "continuous",
+ "envs": 16,
+ "ppo": {
+  "n_steps": 1024,
+  "batch_size": 4096,
+  "n_epochs": 10,
+  "gamma": 0.99,
+  "gae_lambda": 0.95,
+  "clip_range": 0.2,
+  "learning_rate": 0.0003,
+  "ent_coef": 0.0,
+  "device": "cpu",
+  "verbose": 0
+ },
+ "training_robots": [
+  "LJ7Cz_15",
+  "XDSqQ_11",
+  "DB_pK_12"
+ ],
+ "generated": 0,
+ "round_dir": "C:\\Users\\prabh\\FAU\\Phd\\Code\\graspion-calibration\\data\\2026-12-14_fleet_adaptation\\round_2",
+ "code_commit": "d1f7665ccd17a69df1c8061ce5f880e30be41838",
+ "code_dirty": true,
+ "files": {
+  "round.json": "13a758adb75feb97da6e3bc4a077470f12c41dba76ca4060613e3754733475d5",
+  "policy": "5588651f67da846c3966294128a3a18cc81a89eab49d67900fe84777f34b41e1"
+ },
+ "evaluations": [
+  {
+   "steps": 1000000,
+   "score_cm": 1.109572236431524,
+   "lost": 0.0,
+   "changed": 0.8889645776566758,
+   "minutes": 4.055446557203928
+  },
+  {
+   "steps": 2000000,
+   "score_cm": 1.0529236487616545,
+   "lost": 0.0,
+   "changed": 0.8824364214350591,
+   "minutes": 8.129001692930858
+  },
+  {
+   "steps": 3000000,
+   "score_cm": 0.9175482373131292,
+   "lost": 0.0,
+   "changed": 0.8761920980926431,
+   "minutes": 11.957238022486369
+  },
+  {
+   "steps": 4000000,
+   "score_cm": 0.883122595319069,
+   "lost": 0.0,
+   "changed": 0.8841961852861036,
+   "minutes": 15.554672515392303
+  },
+  {
+   "steps": 5000000,
+   "score_cm": 0.8308810507912593,
+   "lost": 0.0,
+   "changed": 0.8757947320617621,
+   "minutes": 19.141893291473387
+  },
+  {
+   "steps": 6000000,
+   "score_cm": 0.8550754029648665,
+   "lost": 0.0,
+   "changed": 0.8802225249772934,
+   "minutes": 22.728371314207713
+  },
+  {
+   "steps": 7000000,
+   "score_cm": 0.8333001519519221,
+   "lost": 0.0,
+   "changed": 0.8887375113533151,
+   "minutes": 26.3103480219841
+  }
+ ]
+}

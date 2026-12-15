@@ -1,0 +1,55 @@
+{
+ "plan": "graspion-calibration docs/fleet-adaptation-plan.md",
+ "name": "pred_r2_F_fzZjN_13",
+ "round": 2,
+ "arm": "F",
+ "seed": 1,
+ "steps": 2000000,
+ "steps_done": 2000000,
+ "converge": false,
+ "c": 0.3,
+ "actions": "continuous",
+ "envs": 16,
+ "ppo": {
+  "n_steps": 1024,
+  "batch_size": 4096,
+  "n_epochs": 10,
+  "gamma": 0.99,
+  "gae_lambda": 0.95,
+  "clip_range": 0.2,
+  "learning_rate": 0.0003,
+  "ent_coef": 0.0,
+  "device": "cpu",
+  "verbose": 0
+ },
+ "training_robots": [
+  "calibrated"
+ ],
+ "generated": 0,
+ "round_dir": "C:\\Users\\prabh\\FAU\\Phd\\Code\\graspion-calibration\\data\\2026-12-14_fleet_adaptation\\round_2",
+ "code_commit": "d1f7665ccd17a69df1c8061ce5f880e30be41838",
+ "code_dirty": true,
+ "files": {
+  "round.json": "13a758adb75feb97da6e3bc4a077470f12c41dba76ca4060613e3754733475d5",
+  "policy": "98c2595308d465eac62f4eed505b688012d0ad2373d5dd295af42c9cd73f36a4",
+  "init": "270aabaf7951e01ac136804bec5d669bf56e450a1b7aa41bff8f7cc14feac058",
+  "calibrated": "592d006a7020014201bd44129b8fa785f1c26b2a291182e458dfd06bab5cb2dc",
+  "latent": "d4aaddb4cd32a9189478e37e33a4ba785e16eec66f59908d6e4f6f755bd5977b"
+ },
+ "evaluations": [
+  {
+   "steps": 1000000,
+   "score_cm": 0.7857561808123242,
+   "lost": 0.0,
+   "changed": 0.917741935483871,
+   "minutes": 3.669016679128011
+  },
+  {
+   "steps": 2000000,
+   "score_cm": 0.879363938309966,
+   "lost": 0.0,
+   "changed": 0.9198924731182796,
+   "minutes": 7.211219898859659
+  }
+ ]
+}

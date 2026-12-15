@@ -1,0 +1,89 @@
+{
+ "plan": "graspion-calibration docs/fleet-adaptation-plan.md",
+ "name": "r2_Z0_s1",
+ "round": 2,
+ "arm": "Z0",
+ "seed": 1,
+ "steps": 7000000,
+ "steps_done": 7000000,
+ "converge": false,
+ "c": 0.3,
+ "actions": "continuous",
+ "envs": 16,
+ "ppo": {
+  "n_steps": 1024,
+  "batch_size": 4096,
+  "n_epochs": 10,
+  "gamma": 0.99,
+  "gae_lambda": 0.95,
+  "clip_range": 0.2,
+  "learning_rate": 0.0003,
+  "ent_coef": 0.0,
+  "device": "cpu",
+  "verbose": 0
+ },
+ "training_robots": [
+  "LJ7Cz_15",
+  "XDSqQ_11",
+  "DB_pK_12"
+ ],
+ "generated": 0,
+ "round_dir": "C:\\Users\\prabh\\FAU\\Phd\\Code\\graspion-calibration\\data\\2026-12-14_fleet_adaptation\\round_2",
+ "code_commit": "d1f7665ccd17a69df1c8061ce5f880e30be41838",
+ "code_dirty": true,
+ "files": {
+  "round.json": "13a758adb75feb97da6e3bc4a077470f12c41dba76ca4060613e3754733475d5",
+  "policy": "2aee3c3ffcca3e8e3e8a5d4faae95903b257ec29d270bf4ddea4732313f78cf1"
+ },
+ "evaluations": [
+  {
+   "steps": 1000000,
+   "score_cm": 1.0899069921381395,
+   "lost": 0.0,
+   "changed": 0.8873183469573115,
+   "minutes": 3.7186448136965433
+  },
+  {
+   "steps": 2000000,
+   "score_cm": 0.925590773331811,
+   "lost": 0.0,
+   "changed": 0.8634763851044505,
+   "minutes": 7.434024806817373
+  },
+  {
+   "steps": 3000000,
+   "score_cm": 0.8522821279592648,
+   "lost": 0.0,
+   "changed": 0.8818687556766576,
+   "minutes": 11.14306210676829
+  },
+  {
+   "steps": 4000000,
+   "score_cm": 0.8355159307576921,
+   "lost": 0.0,
+   "changed": 0.8950386012715713,
+   "minutes": 14.806747456391653
+  },
+  {
+   "steps": 5000000,
+   "score_cm": 0.8379956316685837,
+   "lost": 0.0,
+   "changed": 0.9042347865576749,
+   "minutes": 18.51099166472753
+  },
+  {
+   "steps": 6000000,
+   "score_cm": 0.8190038012217785,
+   "lost": 0.0,
+   "changed": 0.9176884650317892,
+   "minutes": 22.189106663068134
+  },
+  {
+   "steps": 7000000,
+   "score_cm": 0.7963236412744717,
+   "lost": 0.0,
+   "changed": 0.927338782924614,
+   "minutes": 25.87439393202464
+  }
+ ]
+}

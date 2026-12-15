@@ -122,7 +122,7 @@ class LiveRig:
         self.link = None
         self.rx_log = open(out / f"ir_{a.mode}_{stamp}.log", "w")
         if a.mode == "run":
-            self.link = hf.IrLink(a.port, lambda ln: self.rx_log.write(f"{time.monotonic():.3f} {ln}\n"))
+            self.link = hf.IrLink(a.port or "COM5", lambda ln: self.rx_log.write(f"{time.monotonic():.3f} {ln}\n"))
             self.link.send("s")
         self.src = lt.PylonSource(exposure_us=a.exposure_us, gain_db=a.gain_db, latest_only=True)
         geo = self.src.geometry
@@ -409,7 +409,7 @@ def main():
     ap.add_argument("--ws", default=str(HERE.parents[1] / "brainbot_ws"), help="brainbot_ws checkout")
     ap.add_argument("--calib", help="camera calibration (default: the ws's calib_2026-11-12_interim_v4)")
     ap.add_argument("--robot", default="udZn9")
-    ap.add_argument("--port", default="COM5", help="the IR sender's serial port")
+    ap.add_argument("--port", help="the IR sender's serial port (default: --rig's bridge port, else COM5)")
     ap.add_argument("--exposure-us", type=float, default=18000)
     ap.add_argument("--gain-db", type=float, default=5.8)
     ap.add_argument("--out", default=str(HERE / "runs"))
@@ -424,6 +424,8 @@ def main():
                     "(train_fleet.py): its observation, continuous or 81-cell actions, roll-forward through --map "
                     "read bilinearly; needs --map")
     ap.add_argument("--latent", help="--fleet, arm L: json with the robot's calibration latent h (calib.py)")
+    ap.add_argument("--blind", action="store_true", help="show and print no tracking error (the fleet study: no "
+                    "arm score is looked at before all robots are run); the log keeps it")
     ap.add_argument("--align-cells", help='--align: fixed turn cells "L,R L,R" (a right turn L > R and a left turn '
                                           'L < R) in place of the map\'s choice, e.g. "100,0 0,100"')
     ap.add_argument("--plant-map", help="--fleet --mode sim: the simulated robot's table (default --map)")
@@ -470,6 +472,11 @@ def main():
         import json
         from fleet_env import LR81, bilinear, load_table, to_drive
         Tmap = load_table(a.map)
+        man_f = pathlib.Path(policy).with_suffix(".json")
+        arm = json.load(open(man_f)).get("arm") if man_f.exists() else None    # checkpoints have no manifest
+        if (arm == "L") != bool(a.latent):
+            raise SystemExit(f"an arm L policy needs --latent and no other policy takes one (this one: "
+                             f"{arm or 'a checkpoint'}, --latent {'given' if a.latent else 'missing'})")
         fleet_h = json.load(open(a.latent))["h"] if a.latent else [0.0, 0.0]
         fleet_cont = model.action_space.shape == (2,)
     if a.align_cells:
@@ -515,7 +522,7 @@ def main():
     log.writerow(["t", "task", "tx", "ty", "x", "y", "yaw", "pose_age", "dist", "action", "L", "R", "sx", "sy",
                   "syaw", "tref", "srx", "sry", "note"])
     print(f"log: {log_f.name}", flush=True)
-    print(f"{a.mode}: policy {policy}, tick {a.tick:.2f} s, arena x {ARENA[0, 0]:.3f}..{ARENA[0, 1]:.3f}"
+    print(f"{a.mode}: policy {'hidden (--blind)' if a.blind else policy}, tick {a.tick:.3f} s, arena x {ARENA[0, 0]:.3f}..{ARENA[0, 1]:.3f}"
           f" y {ARENA[1, 0]:.3f}..{ARENA[1, 1]:.3f} m", flush=True)
 
     t_run0, reason, results, errs = None, "all done", [], []
@@ -603,7 +610,8 @@ def main():
                 rig.send(act, L, R)
                 rig.set_view(target=(tx, ty), lines=[
                     f"{a.mode}  {gi + 1}/{n_tasks}: {task.label}",
-                    f"{'error' if ref is not None else 'distance'} {dist * 100:5.1f} cm   command ({L}, {R})"
+                    (f"{'error' if ref is not None else 'distance'} {dist * 100:5.1f} cm   " if not a.blind else "")
+                    + f"command ({L}, {R})"
                     f"{'' if a.mode == 'run' else '  (not sent)'}   t {now - t_task:5.1f} s"])
                 if not (a.fleet and tracking):
                     hist = hist[1:] + [act]
@@ -641,6 +649,9 @@ def main():
         log_f.close()
     if ref is not None and not errs:
         print(f"end: {reason}; the reference was not tracked long enough to score; log {log_f.name}", flush=True)
+    elif ref is not None and a.blind:
+        print(f"end: {reason}; {results[-1][0] if results else 'nothing run'} after "
+              f"{results[-1][1] if results else 0:.0f} s; log {log_f.name}", flush=True)
     elif ref is not None:
         e = 100 * np.array(errs)
         print(f"end: {reason}; {results[-1][0] if results else 'nothing run'} after "

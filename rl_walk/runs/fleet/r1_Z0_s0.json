@@ -1,0 +1,103 @@
+{
+ "plan": "graspion-calibration docs/fleet-adaptation-plan.md",
+ "name": "r1_Z0_s0",
+ "round": 1,
+ "arm": "Z0",
+ "seed": 0,
+ "steps": 9000000,
+ "steps_done": 9000000,
+ "converge": false,
+ "c": 0.3,
+ "actions": "continuous",
+ "envs": 16,
+ "ppo": {
+  "n_steps": 1024,
+  "batch_size": 4096,
+  "n_epochs": 10,
+  "gamma": 0.99,
+  "gae_lambda": 0.95,
+  "clip_range": 0.2,
+  "learning_rate": 0.0003,
+  "ent_coef": 0.0,
+  "device": "cpu",
+  "verbose": 0
+ },
+ "training_robots": [
+  "Y8Uif_16",
+  "fzZjN_13",
+  "udZn9_10"
+ ],
+ "generated": 0,
+ "round_dir": "C:\\Users\\prabh\\FAU\\Phd\\Code\\graspion-calibration\\data\\2026-12-14_fleet_adaptation\\round_1",
+ "code_commit": "d1f7665ccd17a69df1c8061ce5f880e30be41838",
+ "code_dirty": true,
+ "files": {
+  "round.json": "0639e414b38989b5c612dc4a17af76857c1cbe60b64126ec4728ef45d9315101",
+  "policy": "3fd05d2c37c734990ebb67779df037aa365e9184ef22f4260d276a52b004ce68"
+ },
+ "evaluations": [
+  {
+   "steps": 1000000,
+   "score_cm": 9.733771835386223,
+   "lost": 0.35,
+   "changed": 0.9053665018085185,
+   "minutes": 3.674747109413147
+  },
+  {
+   "steps": 2000000,
+   "score_cm": 7.033517902848646,
+   "lost": 0.23333333333333334,
+   "changed": 0.9016305080177873,
+   "minutes": 7.327274612585703
+  },
+  {
+   "steps": 3000000,
+   "score_cm": 5.049489360865112,
+   "lost": 0.15,
+   "changed": 0.9129669223996981,
+   "minutes": 10.955022823810577
+  },
+  {
+   "steps": 4000000,
+   "score_cm": 2.3131418959316434,
+   "lost": 0.03333333333333333,
+   "changed": 0.9315131616842348,
+   "minutes": 14.650654375553131
+  },
+  {
+   "steps": 5000000,
+   "score_cm": 3.6704429387165782,
+   "lost": 0.1,
+   "changed": 0.9367664670658683,
+   "minutes": 18.330875424544015
+  },
+  {
+   "steps": 6000000,
+   "score_cm": 2.204834133739154,
+   "lost": 0.03333333333333333,
+   "changed": 0.9280119788067266,
+   "minutes": 21.790726709365845
+  },
+  {
+   "steps": 7000000,
+   "score_cm": 2.567849890565826,
+   "lost": 0.05,
+   "changed": 0.9268010192263145,
+   "minutes": 25.414615484078727
+  },
+  {
+   "steps": 8000000,
+   "score_cm": 2.881255578304682,
+   "lost": 0.06666666666666667,
+   "changed": 0.9338468775726214,
+   "minutes": 29.043060986200967
+  },
+  {
+   "steps": 9000000,
+   "score_cm": 3.7371474424454196,
+   "lost": 0.1,
+   "changed": 0.9255847776027148,
+   "minutes": 32.69072048664093
+  }
+ ]
+}
