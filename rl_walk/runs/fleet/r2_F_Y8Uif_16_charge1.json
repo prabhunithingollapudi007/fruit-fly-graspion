@@ -1,0 +1,61 @@
+{
+ "plan": "graspion-calibration docs/fleet-adaptation-plan.md",
+ "name": "r2_F_Y8Uif_16_charge1",
+ "round": 2,
+ "arm": "F",
+ "seed": 2,
+ "steps": 2000000,
+ "steps_done": 2000000,
+ "converge": false,
+ "c": 0.3,
+ "actions": "continuous",
+ "envs": 16,
+ "ppo": {
+  "n_steps": 1024,
+  "batch_size": 4096,
+  "n_epochs": 10,
+  "gamma": 0.99,
+  "gae_lambda": 0.95,
+  "clip_range": 0.2,
+  "learning_rate": 0.0003,
+  "ent_coef": 0.0,
+  "device": "cpu",
+  "verbose": 0
+ },
+ "training_robots": [
+  "calibrated"
+ ],
+ "generated": 0,
+ "round_dir": "C:\\Users\\prabh\\FAU\\Phd\\Code\\graspion-calibration\\data\\2026-12-14_fleet_adaptation\\round_2",
+ "code_commit": "d4625a5bb3b522538a6804f7e0a599b4dd7240b9",
+ "code_dirty": false,
+ "code_sha256": {
+  "train_fleet.py": "87fbef7204be465381196ec611f14740e70d4227c85110f86e776e913d5488b5",
+  "fleet_env.py": "9aaf7934b67e3e69f1d9c8c32ffb3f53020d799c7544303b56bf08a89beae291",
+  "env.py": "02d6263b722f80fe8eaf61d5874d3cb26e09f484f005217caceed07360a4e6bd",
+  "track_env.py": "2d5beda449c454b122f5ac1f1c253f8ce1d757caa10f7ff1b08747312e8239c4"
+ },
+ "files": {
+  "round.json": "13a758adb75feb97da6e3bc4a077470f12c41dba76ca4060613e3754733475d5",
+  "policy": "a077f0655c0d405375ae6a80a91dd3a84e1770582f47ec5ae3b4baac1598c5af",
+  "init": "1cc468774c83b545e8ad244a7e95c0f9549e8230911c162be61c9975cdb7b4b7",
+  "calibrated": "0aea935e32aa8117049bdadde4ffbd8e0c141f487c2922a739979beb60323dee",
+  "latent": "324322e3fed7e66fb017df63e5f04c13fcf7226c7bd7059be51404b9d6e37065"
+ },
+ "evaluations": [
+  {
+   "steps": 1000000,
+   "score_cm": 0.7314392221924608,
+   "lost": 0.0,
+   "changed": 0.9131720430107527,
+   "minutes": 2.460684315363566
+  },
+  {
+   "steps": 2000000,
+   "score_cm": 0.7513175404447883,
+   "lost": 0.0,
+   "changed": 0.9158602150537635,
+   "minutes": 4.926874860127767
+  }
+ ]
+}
