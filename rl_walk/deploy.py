@@ -424,6 +424,8 @@ def main():
                     "(train_fleet.py): its observation, continuous or 81-cell actions, roll-forward through --map "
                     "read bilinearly; needs --map")
     ap.add_argument("--latent", help="--fleet, arm L: json with the robot's calibration latent h (calib.py)")
+    ap.add_argument("--record", action="store_true", help="with --rig: also record the overhead camera's video, half "
+                    "size (a demonstration record; not used by any study)")
     ap.add_argument("--blind", action="store_true", help="show and print no tracking error (the fleet study: no "
                     "arm score is looked at before all robots are run); the log keeps it")
     ap.add_argument("--align-cells", help='--align: fixed turn cells "L,R L,R" (a right turn L > R and a left turn '
@@ -498,7 +500,7 @@ def main():
         sys.path.insert(0, str(pathlib.Path(a.rig).resolve().parents[1]))
         from graspion_calib.policy_rig import CalibRig
         rig = CalibRig(a.rig, a.bot, a.mode, out / f"rig_{a.task}_{a.mode}_{stamp}", port=a.port,
-                       view_port=a.preview_port)
+                       view_port=a.preview_port, video=a.record)
     else:
         rig = LiveRig(a, out, stamp)
     rig.cmd_ms = a.cmd_ms

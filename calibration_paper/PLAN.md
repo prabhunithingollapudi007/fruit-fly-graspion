@@ -42,9 +42,24 @@ It is an evaluation paper with nulls, stated as such: the methods are known (Bay
 correction, latent-variable GPs, randomised PPO); the contribution is a planned hardware evaluation of the owner's
 question, with the answer it gave.
 
+**Framing and venue test (the owner, 2026-12-16).** The paper's value is a usable rule, stated with its uncertainty,
+made credible by the method (plans fixed before the data, blind scoring, frozen code, re-scored from raw logs); it is
+not presented as a method paper. The test: the abstract states the rule in two sentences without hedging every clause.
+If it can, the paper goes to RA-L; if it cannot, it is an arXiv data report or a workshop paper. Draft of the two
+sentences (every number in section 4):
+
+> On seven units of a two-vibration-motor robot, earlier units' maps helped a further unit's model only below about
+> 16 of its own drives, and about 48 own drives (7 min) matched its full grid with or without them (one unit, and
+> exploratory on six). For tracking a figure-8, policies trained in simulation on three other units tracked six
+> held-out units at 0.5-1.0 cm, and a 16-drive calibration was not shown to help (post hoc, mean gain -0.01 cm,
+> 95 % interval -0.13 to +0.10 cm).
+
+Reading of the test on this draft (to be repeated on the final abstract): it passes with one qualified clause (the
+48-drive result: one unit, exploratory on six); every other clause is a measured statement.
+
 ## 2. Contributions (three)
 
-1. **Seven full grids and how the units differ** (the setting): noise, day-to-day change, battery window; no
+1. **Seven full grids and how the units differ** (the setting): noise, battery window, between-unit spread; no
    low-dimensional structure fits every unit. Descriptive; released with the paper.
 2. **How many of a further unit's drives, and what the earlier units add** (open loop): the pre-registered
    leave-one-unit-out tests and their nulls, and why (the basis; one-motor drives carry 78 % of the grid's own error
@@ -83,16 +98,14 @@ named.
 
 | claim | number | file | tier |
 |---|---|---|---|
-| Noise | median per-cell replicate scatter 0.23 cm/s, 0.10 rad/s; the evaluation's noise floor for udZn9_10 0.45 cm/s, 0.16 rad/s (two definitions: name the one used) | `data/README.md`; `data/2026-12-02_fewshot/all.txt` | measured |
-| Grid map on held-out drives | 0.47 cm/s, 0.33 rad/s (power law 0.68, 0.51) | prose (`data/README.md`) | recompute |
-| Day-to-day change | 0.74 cm/s, 0.31 rad/s against 0.24-0.30 within a day | prose | recompute |
+| Noise | the evaluation's noise floor (pooled within-cell sd), e.g. udZn9_10 0.45 cm/s, 0.16 rad/s | `data/2026-12-02_fewshot/all.txt` | measured |
 | Battery window | full performance to about 3.7 V under load | `battery/README.md` | measured, 1 unit |
-| Units differ | each of six 0.65-1.37 cm/s, 0.36-0.64 rad/s from the mean of the other five | prose (`data/README.md`, Y8Uif_16) | recompute |
+| Units differ | between-unit sd per cell (noise in): 1.09 cm/s, 0.48 rad/s with both motors on; 0.83 cm/s, 0.60 rad/s with one | `data/2026-12-03_fewshot_exploratory/structure.txt` | measured |
 | No low-dimensional structure | a per-motor gain explains 6-66 % of a unit's deviation (pooled 43 %); all four components of the other five 41 %; noise alone 20 % | `data/2026-12-03_fewshot_exploratory/structure.txt` | exploratory |
 | C-1: 8 drives (M1, I-optimal) beat B0 | mean x +0.89, 3 of 6, p 0.125: not confirmed | `data/2026-12-02_fewshot/all.txt` | pre-registered |
 | C-0: within the margin of the grid | M1 1.76 worse than B1 on average, margin 0.42: far from holding | same | pre-registered, descriptive after C-1 |
 | The basis limits it | M1 on the whole grid 5.68 against B1 4.23 | same | descriptive |
-| One-motor drives dominate B1's error | 78 % of its squared error pooled | prose (`data/README.md`, evaluation section: "checked after the run, not in `all.json`") | recompute |
+| One-motor drives dominate B1's error | 78 % of its squared error over the five units that drove the fixed validation list (77 % over six); 15-90 % per unit | `data/2026-12-16_paper/paper_numbers.txt` | descriptive |
 | Without udZn9_10 | C-1 mean x +0.94 (3 of 5) | `data/2026-12-02_fewshot/without_udZn9_10.txt` | sensitivity |
 | The base's value by k | base of four worth 0.49 at k = 8, 0.08 at 16, none from 32 | `data/2026-12-04_fewshot_meta/poc.txt` | exploratory |
 | Base size | 2 to 5 base units move k = 48 from 4.47 to 4.26 | same | exploratory |
@@ -156,9 +169,28 @@ named.
 3. **Closed the leave-one-out study's record (done, 2026-12-16)** as a dated change-log entry in `GC/docs/fleet-policy-plan.md` (four of
    seven run, the seven-unit test never ran, the `--init` leak, the margin below the noise, the post-hoc exclusion)
    and its section of `GC/data/README.md`; not a rewrite.
-4. **Recompute the prose numbers** (section 4, "recompute") with a stored script, or drop them.
-5. **Read Da et al.** (ICLR 2026) in full, or log the fallback of section 5.
-6. **Figure scripts** from stored JSON only, in `GC/data/<study>/`.
+4. **Prose numbers (done, 2026-12-16):** the one-motor share recomputed by a stored script (B1 reproduced exactly);
+   the rest dropped or replaced by stored ones (section 9).
+5. **Read Da et al.** (ICLR 2026) in full, or log the fallback of section 5. Tried 2026-12-16 in the owner's Chrome:
+   OpenReview shows a browser verification check, which only the owner can pass; the owner opens the PDF and saves it
+   locally (for example in `GC/papers/`, git-ignored), then it is read.
+6. **Figure scripts (done, 2026-12-16):** `GC/data/2026-12-16_paper/figures.py` draws Figs. 1-3 from stored outputs
+   only (palette validated for colour-vision deficiency; marker shapes as a second code for print). Fig. 1 has the
+   seven grids' deviations; the robot and rig photo is still to come from the lab. Captions must say that Fig. 2(a)'s
+   M1 uses I-optimal drives and the other curves space-filling ones, and that Fig. 1's axes are the grid's levels
+   (0, 55, 60, ..., 120) as equal steps.
+   Fig. 3(c) is one forward lap under Z and F on the unit whose Z score is nearest the six units' median Z
+   (DB_pK_12). Table II: `GC/data/2026-12-16_paper/table2.py` (`table2.txt`, `table2.tex`), the study's arms and, where
+   a unit also ran in it, the leave-one-out pilot's figure-8 scores, all with the same camera scorer; the pilot's
+   differences named in its note.
+   **Video:** no study charge recorded video (only per-frame poses in `tracker.csv`); RA-L allows one video, anonymised.
+   Animations (done, 2026-12-16): `GC/data/2026-12-16_paper/animate.py` renders a unit's Z lap beside its F lap from
+   the logged sightings, labelled in every frame as a rendering, not footage (DB_pK_12, both directions).
+   Demonstration recording (to do; needs the camera, the remote and DB_pK_12 on a full charge):
+   `GC/data/2026-12-16_paper/demo.py`, one charge, unscored, outside the study: the 16 calibration drives and one
+   Z and one F lap each way, the overhead camera recorded at half size, 25 frames/s, off the tracking loop (new
+   options: `run --video-scale`, `deploy.py --record`; tested with simulated frames: the loop kept 47 of 49
+   frames/s, none dropped). A phone view from the side is optional; nothing in either view may identify the lab.
 7. **Re-read the abstract-only references** the paper cites (PLAN_2026-10-29.md, section 5.1).
 8. **Map the old draft** (`paper/`, 13 pages, pre-hardware): keep the rig and the prior method, condensed; replace the
    synthetic-population study and every `\hw{}` slot; rewrite abstract, introduction, discussion; drop the variance
@@ -189,3 +221,10 @@ models against the other units' mean). Not done, the owner's decision: it was su
 after a look), it is confounded (five of six stored models were recorded on the rig before the camera turned; no
 charge-start battery state; fzZjN_13's new legs), and the paper has no room for it. Drift, if wanted, needs its own
 planned measurement on the current rig. The claims were frozen the same day.
+
+2026-12-16, the prose numbers (section 7, item 4): the one-motor drives' share of B1's squared error is recomputed by
+`GC/data/2026-12-16_paper/paper_numbers.py` (B1 reproduced on all six units; 78 % over the five that drove the
+fixed validation list, as the README said; 77 % over six). Dropped, as one unit with no stored output: the grid map's
+error on held-out drives and the day-to-day change (contribution 1 no longer lists day-to-day change). Replaced by a
+stored number: "units differ" now uses `structure.txt`'s between-unit sd per cell, and "noise" the evaluation's noise
+floor (`all.txt`) instead of the README's median scatter.
