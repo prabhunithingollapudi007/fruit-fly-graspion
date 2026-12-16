@@ -111,7 +111,7 @@ named.
 | The simulator's prediction for F | median d +0.16 cm | `predict.txt` | simulation |
 | Pivot drift (fleet plan, section 9) | 0.57-1.89 of the stored models, most recorded on the earlier rig; fzZjN_13 (new legs) 3.75 | `score.txt` | descriptive |
 | A base at 16 drives on three units | 5.13 (B0 7.14, B1 4.23) | `poc.txt` | exploratory |
-| The leave-one-out pilot | own-grid policies beat leave-one-out by 0.28-1.03 cm on three of four units, worse on udZn9_10; four of seven units run, the planned seven-unit test never ran | `data/2026-12-09_rl_fleet_robots/runs/score.txt` | decided "not confirmed"; flaws to be logged (section 7) |
+| The leave-one-out pilot | own-grid policies beat leave-one-out by 0.28-1.03 cm on three of four units, worse on udZn9_10; four of seven units run, the planned seven-unit test never ran | `data/2026-12-09_rl_fleet_robots/runs/score.txt` | decided "not confirmed"; flaws logged in `GC/docs/fleet-policy-plan.md` (2026-12-16) |
 
 ## 5. Wording rules (binding; from both studies' plans)
 
@@ -153,7 +153,7 @@ named.
 2. **Claims frozen (done, 2026-12-16):** sections 1-6. The post-hoc analyses the paper may use are exactly two:
    `posthoc.txt` (F's interval, the residual SDs) and the leave-one-out pilot's figure-8 scores beside Table II. No
    other analysis is added.
-3. **Close the leave-one-out study's record** as a dated change-log entry in `GC/docs/fleet-policy-plan.md` (four of
+3. **Closed the leave-one-out study's record (done, 2026-12-16)** as a dated change-log entry in `GC/docs/fleet-policy-plan.md` (four of
    seven run, the seven-unit test never ran, the `--init` leak, the margin below the noise, the post-hoc exclusion)
    and its section of `GC/data/README.md`; not a rewrite.
 4. **Recompute the prose numbers** (section 4, "recompute") with a stored script, or drop them.
