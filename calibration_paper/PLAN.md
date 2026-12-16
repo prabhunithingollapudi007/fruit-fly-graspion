@@ -118,7 +118,7 @@ named.
 | Z on held-out units | 0.53-1.03 cm | `score.txt` | descriptive |
 | F | median d -0.04 cm, closer on 2 of 6, p 0.61: not shown; udZn9_10 alone +0.16 | `score.txt` | pre-registered |
 | Z0 against Z | median d +0.03 cm: not shown | `score.txt` | pre-registered |
-| L against Z | the scorer's verdict and the table row only, until Da et al. is read | `score.txt` | pre-registered |
+| L against Z | median d -0.20 cm, closer on 2 of 6, p 0.91: not shown; L 1.29 cm worse on DB_pK_12 | `score.txt` | pre-registered |
 | F's effect size | residual SD 0.033-0.145 cm (pooled 0.085); d mean -0.01, 95 % t-interval (-0.13, +0.10) cm | `posthoc.txt` | post hoc |
 | Power fixed beforehand | 80 % only for 0.5-1.0 cm | `power.txt` | design |
 | The simulator's prediction for F | median d +0.16 cm | `predict.txt` | simulation |
@@ -132,8 +132,10 @@ named.
   (fleet plan, section 2).
 - A failed test is "not shown" or "not confirmed", never "no effect"; the post-hoc interval is labelled post hoc and
   given as an interval, not as "under 0.1 cm".
-- No sentence at all on L (the latent arm) until Da et al., ICLR 2026, is read in full (fleet plan, section 2); if it
-  stays unreachable, the paper gives L's table row and the scorer's verdict only, and the plan logs that.
+- L (the latent arm) is worded as the fleet plan's section 2 fixes: "L, trained with a latent input and given the
+  latent identified from the calibration, against Z, trained the same way without one" (two policies). Da et al.,
+  ICLR 2026, read on 2026-12-16 (REFERENCES.md), is its nearest work in mechanism (a frozen policy steered by a latent
+  fitted from target data), in simulation only (sim-to-sim gravity and friction changes), not on units of a robot.
 - LV-GP "did not pass its comparison (2 of 6)"; never "not better", and its Y8Uif_16 score (2.72 against 2.88) is
   given beside it.
 - Results on units beyond the six are "reported per unit, descriptive" (fewshot plan, section 10, 2026-12-04); never
@@ -171,9 +173,8 @@ named.
    and its section of `GC/data/README.md`; not a rewrite.
 4. **Prose numbers (done, 2026-12-16):** the one-motor share recomputed by a stored script (B1 reproduced exactly);
    the rest dropped or replaced by stored ones (section 9).
-5. **Read Da et al.** (ICLR 2026) in full, or log the fallback of section 5. Tried 2026-12-16 in the owner's Chrome:
-   OpenReview shows a browser verification check, which only the owner can pass; the owner opens the PDF and saves it
-   locally (for example in `GC/papers/`, git-ignored), then it is read.
+5. **Da et al. (done, 2026-12-16):** the owner saved the PDF (OpenReview's check had blocked every fetch); read in
+   full; L's sentence may now be written in section 5's form.
 6. **Figure scripts (done, 2026-12-16):** `GC/data/2026-12-16_paper/figures.py` draws Figs. 1-3 from stored outputs
    only (palette validated for colour-vision deficiency; marker shapes as a second code for print). Fig. 1 has the
    seven grids' deviations; the robot and rig photo is still to come from the lab. Captions must say that Fig. 2(a)'s
@@ -191,7 +192,9 @@ named.
    Z and one F lap each way, the overhead camera recorded at half size, 25 frames/s, off the tracking loop (new
    options: `run --video-scale`, `deploy.py --record`; tested with simulated frames: the loop kept 47 of 49
    frames/s, none dropped). A phone view from the side is optional; nothing in either view may identify the lab.
-7. **Re-read the abstract-only references** the paper cites (PLAN_2026-10-29.md, section 5.1).
+7. **References (done, 2026-12-16):** [REFERENCES.md](REFERENCES.md) lists what the paper may cite and where each
+   was read; six were read in full that day, including Klingner et al. 2014 and Da et al. 2026 from PDFs the owner
+   obtained (two planned sentences corrected: Belkhale, Klingner), and four unreadable, non-essential ones are dropped.
 8. **Map the old draft** (`paper/`, 13 pages, pre-hardware): keep the rig and the prior method, condensed; replace the
    synthetic-population study and every `\hw{}` slot; rewrite abstract, introduction, discussion; drop the variance
    decomposition (never run) and the identifiability derivation unless a sentence needs it.
@@ -228,3 +231,7 @@ fixed validation list, as the README said; 77 % over six). Dropped, as one unit 
 error on held-out drives and the day-to-day change (contribution 1 no longer lists day-to-day change). Replaced by a
 stored number: "units differ" now uses `structure.txt`'s between-unit sd per cell, and "noise" the evaluation's noise
 floor (`all.txt`) instead of the README's median scatter.
+
+2026-12-16, references: Da et al. read in full (sim-to-sim only), so L's sentence is written in the fleet plan's
+section 2 form and its evidence-map row gives its numbers; no claim changes. Klingner et al. 2014 read in full: the
+Droplet has three vibration motors and is calibrated by timing offsets, not a motion model; the sentence is corrected.
