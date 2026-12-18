@@ -424,6 +424,8 @@ def main():
                     "(train_fleet.py): its observation, continuous or 81-cell actions, roll-forward through --map "
                     "read bilinearly; needs --map")
     ap.add_argument("--latent", help="--fleet, arm L: json with the robot's calibration latent h (calib.py)")
+    ap.add_argument("--demo-text", metavar="TITLE", help="with --rig: the live view shows TITLE and plain lines only "
+                    "(the phase, the lap time, the distance to the target), for a demonstration video")
     ap.add_argument("--record", action="store_true", help="with --rig: also record the overhead camera's video, half "
                     "size (a demonstration record; not used by any study)")
     ap.add_argument("--blind", action="store_true", help="show and print no tracking error (the fleet study: no "
@@ -500,7 +502,7 @@ def main():
         sys.path.insert(0, str(pathlib.Path(a.rig).resolve().parents[1]))
         from graspion_calib.policy_rig import CalibRig
         rig = CalibRig(a.rig, a.bot, a.mode, out / f"rig_{a.task}_{a.mode}_{stamp}", port=a.port,
-                       view_port=a.preview_port, video=a.record)
+                       view_port=a.preview_port, video=a.record, demo_text=a.demo_text)
     else:
         rig = LiveRig(a, out, stamp)
     rig.cmd_ms = a.cmd_ms
@@ -610,11 +612,21 @@ def main():
                     L, R = (int(v) for v in LR[act])
                     tw = act
                 rig.send(act, L, R)
-                rig.set_view(target=(tx, ty), lines=[
-                    f"{a.mode}  {gi + 1}/{n_tasks}: {task.label}",
-                    (f"{'error' if ref is not None else 'distance'} {dist * 100:5.1f} cm   " if not a.blind else "")
-                    + f"command ({L}, {R})"
-                    f"{'' if a.mode == 'run' else '  (not sent)'}   t {now - t_task:5.1f} s"])
+                if a.demo_text:
+                    if tracking:
+                        what = ("Figure-8" if "figure-8" in task.label else "Circle" if "circle" in task.label
+                                else "Path") + (", backwards" if a.ccw else "")
+                        phase = (f"{what}: {now - t_task:3.0f} of {task.duration:.0f} s    distance to the target "
+                                 f"{dist * 100:4.1f} cm")
+                    else:
+                        phase = "Turning to face the path" if aligning else "Driving to the start of the path"
+                    rig.set_view(target=(tx, ty), lines=[a.demo_text, phase])
+                else:
+                    rig.set_view(target=(tx, ty), lines=[
+                        f"{a.mode}  {gi + 1}/{n_tasks}: {task.label}",
+                        (f"{'error' if ref is not None else 'distance'} {dist * 100:5.1f} cm   " if not a.blind else "")
+                        + f"command ({L}, {R})"
+                        f"{'' if a.mode == 'run' else '  (not sent)'}   t {now - t_task:5.1f} s"])
                 if not (a.fleet and tracking):
                     hist = hist[1:] + [act]
                 prev_LR = (L, R)
