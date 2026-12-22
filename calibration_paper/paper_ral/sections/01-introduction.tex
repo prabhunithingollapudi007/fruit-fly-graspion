@@ -3,35 +3,35 @@
 Small robots built for collectives use vibration motors because they are cheap, at about half a dollar each on one such
 platform, and the same motors are manufactured with low consistency in speed and direction \cite{klingner2014droplet}.
 Two nominally identical units therefore turn one command into different motion. The usual answer is a calibration per
-unit, which is described as lengthy \cite{benzion2023morphological}, can be run by an overhead camera
-\cite{klingner2014droplet, reina2017ark}, and still takes manual work that is tedious for the swarms these robots are
-meant for \cite{klingner2014droplet}. That units differ is the starting point of this letter, not its finding. The
-question is how to calibrate a further unit cheaply: start from a base built from earlier units' recorded motion,
-correct it with a few drives of the further unit, and use the result for a downstream task of moving with intent. How
-few drives does that take, what do the earlier units contribute, and does the downstream task gain from it?
+unit. It is described as lengthy \cite{benzion2023morphological}, and even when an overhead camera runs it, it takes
+manual work that is tedious for the swarms these robots are meant for \cite{klingner2014droplet}.
 
-We use three words throughout. A \emph{unit} is one robot. A \emph{drive} is one 3-s trial at a constant pair of motor
-levels $(L, R)$. A \emph{cell} is one such pair on a grid of levels.
+A policy trained on several units offers another answer: let feedback absorb what differs. This letter asks how far that
+goes on real hardware, and what a short calibration of the unit adds to it. We use the GRASPion brainbot
+\cite{novkoski2026graspion}, a 17~g robot with two vibration motors (Fig.~\ref{fig:rig}), and seven units of it. Our main
+result is simple. Policies trained in simulation on three units tracked a figure-8 on six held-out units at
+0.5--1.0~cm, and a 2-min calibration was not shown to improve on that. We then ask why, and what a calibration would
+need to provide.
 
-We answer from both sides on seven units of a two-vibration-motor robot, the GRASPion brainbot
-\cite{novkoski2026graspion}. In the first study, \emph{open loop}, a unit's map from motor levels to motion is predicted after $k$ of its own drives
-and scored on validation drives against the unit's own full grid. Its tests and script were frozen and
-committed before its single scored run, when its drives had already been recorded. In the second, \emph{downstream},
-reinforcement-learning policies trained in simulation on three other units track a path on six units held out from
-their training, with and without a short calibration of the unit, scored blind from the camera. Its plan, pre-trained
-policies and scripts were frozen and committed before its first scored charge.
-
-Earlier units' maps helped a further unit's model up to about 16 of its own drives; about 48 own drives (7~min) matched
-the table of its full grid with or without them (one unit, and exploratory on six). Policies trained on three other
-units tracked the six held-out units at 0.5--1.0~cm, and a 16-drive calibration was not shown to help them. Our
-contributions are:
+Three words are used throughout. A \emph{unit} is one robot, named by the number on its tag, 10 to 16. A \emph{drive} is
+one 3-s trial at a constant pair of motor levels $(L, R)$. A \emph{table} is a unit's measured motion over a grid of such
+pairs. Our contributions are:
 \begin{enumerate}
-\item seven motion grids of one robot model and how the units differ: none of the structures we tried describes every
-  unit (exploratory, Sec.~\ref{sec:robot});
-\item a planned leave-one-unit-out evaluation of few-shot calibration and its nulls, followed by an exploratory account
-  of what earlier units add as a unit's own drives accumulate, and one further unit (Sec.~\ref{sec:openloop});
-\item a planned, blind hardware test of whether a short calibration helps a tracking policy on held-out units: four
-  policy arms on six units, 48 laps, no gain shown (Sec.~\ref{sec:downstream}).
+\item a planned, blind hardware test of policies on six held-out units, with and without a 2-min calibration of the unit
+  (Sec.~\ref{sec:tracking});
+\item exploratory evidence on why the calibration added so little: how well each model predicted the laps, how stored tables held up,
+  and how policies trained on a unit's own full grid compare (Sec.~\ref{sec:why});
+\item an open-loop study of how a model of a unit improves with its own drives and with other units' data
+  (Sec.~\ref{sec:openloop}), and the motion tables of seven units behind both studies (Sec.~\ref{sec:robot}).
 \end{enumerate}
-The methods we test are known. The contribution is the evaluation and the rule it gives, with the data, the plans with
-their change logs, and the code released.
+The methods are known; the contribution is the evaluation. The data, the plans with their change logs, and the code will
+be released with the paper.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig_rig}
+\caption{The arena seen by the overhead camera, with unit 16 under its tag and eight markers around the plate. Drawn on it: the
+reference and the camera track of a forward lap of unit 12, after the first 3~s, under a policy trained on three other
+units.}
+\label{fig:rig}
+\end{figure}

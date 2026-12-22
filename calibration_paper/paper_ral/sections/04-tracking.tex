@@ -1,0 +1,175 @@
+\section{Tracking on held-out units}\label{sec:tracking}
+
+\subsection{Method}
+
+\textbf{Task.} A unit tracks a point moving once around a $50 \times 30$~cm figure-8 in 40~s, forward or backward. Every
+0.145~s the policy maps the robot's pose to a pair of motor levels. The pose is the last camera sighting, rolled forward
+over the delay with the mean table of the policy's training units, the same for every policy.
+
+\textbf{Policies.} Four policies drive each held-out unit:
+\begin{itemize}
+\item \emph{Shared}: trained on three other units. Half of its episodes use one of 128 generated units, the LV-GP's tables
+  at latents drawn from a Gaussian over the three units' latents. It knows nothing of the unit it drives.
+\item \emph{Hand-varied}: as shared, but with hand-set gains ($\pm10$~\%) and turn bias ($\pm0.1$~rad/s) in place of the
+  generated units.
+\item \emph{Fine-tuned}: the shared policy, with its last 2~M training steps taken instead on a model of the unit, base +
+  correction from its 16 calibration drives.
+\item \emph{Latent}: trained as shared with a latent $h$ as an extra input, and given the $h$ identified from the unit's
+  calibration.
+\end{itemize}
+All are trained in simulation with PPO \cite{schulman2017ppo}, with separate actor and critic networks of $2 \times 128$
+units, for the same total of steps (9~M or 7~M by round). The simulator reads a unit's table and randomises timing, motion
+noise and table error, following \cite{kaufmann2023racing, peng2018randomization}. The input is the reference at five times
+up to 1.5~s ahead in the robot's frame, its heading and speed, and the previous command. The reward per tick is $1 -
+\mathrm{error}/5$~cm, less a cost on changing the command, and $-20$ on losing the reference by 25~cm. Six units (all but
+unit 14) form two rounds: three train and the other three are held out, then the reverse, with one seed per held-out unit.
+
+\textbf{Protocol.} Each held-out unit gets one charge: 16 calibration drives (about 2~min, the first 16 of a space-filling
+list), a 15-min rest in which the fine-tuning runs (5.4--6.7~min), and eight laps, each policy forward and backward, in an
+order drawn before training. The robot first drives to the start and turns to within $29^\circ$ of the path. A lap's score
+is the median distance between the camera sighting and the reference after the first 3~s, or 25~cm if the reference is
+lost; a unit's score for a policy is the mean of its two laps. The plan, the pre-trained policies and the scripts were
+frozen before the first scored charge. The scripts showed neither policy nor error during a charge, and no score until all
+six units were done.
+
+\textbf{Tests.} Three gains were tested on the six per-unit differences: fine-tuned over shared (primary), latent over
+shared, and shared over hand-varied. A gain is \emph{shown} if a one-sided exact sign-flip test of the mean gives
+$p \le 0.05$ and the median is at least 0.23~cm, the standard deviation of one repeated figure-8 lap in earlier runs; the
+third also needed all six differences positive. Under the noise assumed beforehand the test had 80~\% power for a true gain
+of about 0.5~cm if units respond alike, and about 1.0~cm if they spread by 0.6~cm.
+
+\subsection{Results}
+
+\textbf{Shared policies.} They tracked the six held-out units at 0.53--1.03~cm (Table~\ref{tab:arms},
+Fig.~\ref{fig:tracking}). All 48 laps of the four policies finished and none was repeated; this rests on two decisions
+about units, given in Sec.~\ref{sec:discussion}.
+
+\textbf{What the calibration added.} None of the three gains was shown. The fine-tuned policy tracked closer than the
+shared one on 2 of 6 units, with a median gain of $-0.04$~cm ($p = 0.61$). The latent policy, trained with a latent input
+and given the latent identified from the calibration, against the shared one, trained the same way without it, was closer
+on 2 of 6, and 1.29~cm worse on unit 12. By the decision table fixed with the tests, a further unit of this model gets a
+shared policy without calibration on this path; whose round was not fixed.
+
+\textbf{How small a gain (post hoc).} The laps repeated better than assumed: the residual standard deviation of a unit's
+policy-by-direction table was 0.033--0.145~cm, against the 0.40~cm assumed. The mean gain of fine-tuning is $-0.01$~cm
+with a 95~\% $t$-interval of $-0.13$ to $+0.10$~cm. Simulation run before the first charge had predicted a median gain of
+0.16~cm ($p = 0.062$), which would not have been shown either.
+
+\begin{table}[t]
+\centering
+\caption{Tracking error on held-out units (cm)}\label{tab:arms}
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lcrrrr@{}}
+\toprule
+& & \multicolumn{2}{c}{no calibration} & \multicolumn{2}{c}{16-drive calibration} \\
+\cmidrule(r){3-4}\cmidrule(l){5-6}
+unit & round & hand-varied & shared & latent & fine-tuned \\
+\midrule
+11 & 1 & 0.96 & 0.96 & 1.33 & 0.89 \\
+15 & 1 & 1.08 & 1.03 & 0.92 & 1.13 \\
+12 & 1 & 0.87 & 0.84 & 2.13 & 0.90 \\
+10 & 2 & 0.54 & 0.65 & 0.58 & 0.49 \\
+13 & 2 & 0.56 & 0.53 & 0.56 & 0.55 \\
+16 & 2 & 0.93 & 0.73 & 1.13 & 0.86 \\
+\midrule
+\multicolumn{2}{@{}l}{median gain$^a$} & $+0.03$ & & $-0.20$ & $-0.04$ \\
+\multicolumn{2}{@{}l}{units with a gain} & 4/6 & & 2/6 & 2/6 \\
+\multicolumn{2}{@{}l}{$p$} & 0.281 & & 0.906 & 0.609 \\
+\multicolumn{2}{@{}l}{outcome} & not shown & & not shown & not shown \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\raggedright\footnotesize Mean over two laps of each lap's median distance; no lap was lost. $^a$Latent and fine-tuned:
+gain over shared. Hand-varied: gain of shared over it. One-sided exact sign-flip tests, not corrected for multiple tests.
+The released plans and logs call the four policies Z0, Z, L and F.
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{fig3_tracking}
+\caption{Tracking on the six held-out units. (a) Error of the four policies on each unit, the mean of two laps. (b) The
+forward lap of the shared policy, which knows nothing of the unit, and of the policy fine-tuned on the unit's 2-min
+calibration, after the first 3~s.}
+\label{fig:tracking}
+\end{figure*}
+
+\section{Why did the calibration add so little?}\label{sec:why}
+
+The analyses of this section are exploratory: they were chosen after the results were known, and use only logs and tables
+already recorded.
+
+\textbf{The calibrated model was hardly better where the policies drove.} From the commands logged on the laps we
+predicted each unit's motion over windows of about 1~s, and compared it with the camera by the score of
+Eq.~(\ref{eq:score}) (Table~\ref{tab:models}, right). The model used for fine-tuning scored 2.97 on the mean, against 3.06
+for the base it corrects; it was closer on 4 of 6 units and clearly worse on unit 15. The same holds for assumed motor
+delays from 0.13 to 0.22~s. Fine-tuning thus had little better information to work with than the shared policy's training.
+
+\textbf{Stored tables did not hold up.} The base also predicted the laps better than the unit's own stored table did, on
+all six units. The 16 calibration drives of the same charge agree on 4 of 6 units (Table~\ref{tab:models}, left), although
+a unit's own table had predicted its validation drives better than the base on every unit when it was recorded
+(Sec.~\ref{sec:openloop}). Unit 16 drove the same 16 drives twice, a week apart: its table scored 2.88 the first time and
+7.11 the second. Unit 11's went from 4.26 to 5.78. A calibration may therefore age within weeks. The cause is open,
+because more than time had changed: the camera set-up for every unit but 16, the legs of unit 13, the cover over unit 16's
+light, and perhaps the battery, whose voltage was not recorded.
+
+\textbf{A full grid may still pay.} Five days before the blind study, four of the units had each driven, in one charge,
+a policy trained on the unit's own table and one trained on the other six units' tables, alternating over 16 laps. The
+own-table policy tracked closer in 8 of 8 pairs of laps on three units, and in none on unit 10
+(Table~\ref{tab:own}). The own tables were 2 to 16 days old on those three units and four weeks old on unit 10, the order
+that ageing would give, and in a pivot check that day unit 10 was the furthest from its table; four units cannot
+establish it. That study was closed after four of its seven units, so its
+planned test never ran and its claim, that the policy from the other units is as good, is not confirmed. All its policies started
+from one trained on unit 10, and both rolled the pose forward with the unit's own table, so neither was free of the unit's
+calibration. Its margin was below the noise, and the rule that excluded one unit was written after that unit's runs.
+
+\begin{table}[t]
+\centering
+\caption{How well stored models predict the unit (exploratory; score of Eq.~\ref{eq:score}, lower is better)}\label{tab:models}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lrrcrrr@{}}
+\toprule
+& \multicolumn{2}{c}{16 calibration drives} & & \multicolumn{3}{c}{the eight laps} \\
+\cmidrule{2-3}\cmidrule{5-7}
+unit & own table & six others$^a$ & & own table & base$^a$ & calibrated \\
+\midrule
+11 & 5.78 & 6.75 & & 3.30 & 3.09 & 2.51 \\
+15 & 6.37 & 4.36 & & 4.02 & 3.06 & 3.98 \\
+12 & 7.00 & 8.28 & & 4.07 & 3.89 & 3.65 \\
+10 & 6.46 & 4.79 & & 4.66 & 3.11 & 2.55 \\
+13$^b$ & 9.66 & 5.85 & & 5.11 & 2.58 & 2.76 \\
+16 & 7.11 & 4.33 & & 2.85 & 2.63 & 2.36 \\
+\midrule
+mean & 7.07 & 5.73 & & 4.00 & 3.06 & 2.97 \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\raggedright\footnotesize The two halves score different motion and are not comparable with each other. $^a$Mean table of
+the six other units; for the laps, of the three training units. $^b$New legs since its table.
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{The earlier study: policies trained on the unit's own table or on six others' (cm)}\label{tab:own}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lrrcrrcc@{}}
+\toprule
+& \multicolumn{2}{c}{figure-8} & & \multicolumn{2}{c}{circle} & & own closer, \\
+\cmidrule{2-3}\cmidrule{5-6}
+unit & own & others & & own & others & & pairs of laps \\
+\midrule
+11 & 0.58 & 0.84 & & 0.49 & 0.80 & & 8 of 8 \\
+15 & 0.88 & 2.54 & & 0.75 & 1.15 & & 8 of 8 \\
+10 & 1.02 & 0.53 & & 0.98 & 0.50 & & 0 of 8 \\
+16 & 0.58 & 1.31 & & 0.53 & 1.07 & & 8 of 8 \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\raggedright\footnotesize Mean over four laps per entry. Scored as in Table~\ref{tab:arms}, but not to be compared with it
+directly: these policies choose among 81 discrete commands and were trained by another recipe.
+\end{table}

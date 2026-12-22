@@ -1,23 +1,24 @@
 \section{Related work}\label{sec:related}
 
-\textbf{Calibrating units of one model.} Bayesian sensor calibration builds a prior from earlier specimens of a sensor
-type and calibrates a further specimen from a reduced, optimally chosen set of conditions, checked by leaving one
-specimen out \cite{berger2022bayesian}; we carry that scheme to a robot whose model is a map over two motor levels. DRIVE
-identifies uncrewed ground vehicles from random commands and reports error against driving time \cite{baril2024drive}.
-Models transfer between robots through a source robot's model as a Gaussian-process (GP) prior mean
-\cite{sorocky2020selection}, a learned map from a source robot \cite{helwa2017transfer}, a GP on the residual of a nominal
-model \cite{hewing2020cautious}, or a latent variable per system \cite{saemundsson2018lvgp}; a hierarchical model of four
-nominally identical helicopter blades lets a blade with little data borrow from the others \cite{dardeno2024frf}.
-Closest to our robot, Klingner et al.\ calibrate each of four three-motor Droplets by a Nelder--Mead search over pulse
-timings with an overhead webcam, which equalises pivots but gives no model over the drive range
-\cite{klingner2014droplet}. An arena for Kilobots calibrates their motors in parallel \cite{reina2017ark}, and their
-calibration is said, without data, to drift \cite{benzion2023morphological}.
+\textbf{Calibrating units of one model.} Closest to our robot, Klingner et al.\ calibrate each of four three-motor
+Droplets by a Nelder--Mead search over pulse timings with an overhead webcam, which equalises pivots but gives no model
+over the drive range \cite{klingner2014droplet}. For Kilobots, an augmented-reality arena automates the identification
+and positioning that automatic calibration needs, and leaves the calibration itself to later work \cite{reina2017ark};
+their calibration is said, without data, to drift \cite{benzion2023morphological}. Bayesian sensor calibration builds a
+prior from earlier specimens and calibrates a further one from a reduced, optimally chosen set of conditions
+\cite{berger2022bayesian}; we carry that scheme to a map over two motor levels. DRIVE identifies uncrewed ground vehicles
+from random commands and reports error against driving time \cite{baril2024drive}. Models transfer between robots through
+a source robot's model as a Gaussian-process (GP) prior mean \cite{sorocky2020selection}, a learned map from a source
+robot \cite{helwa2017transfer}, a GP on the residual of a nominal model \cite{hewing2020cautious}, or a latent variable
+per system \cite{saemundsson2018lvgp}. A hierarchical model of four nominally identical helicopter blades lets a blade
+with little data borrow from the others \cite{dardeno2024frf}.
 
 \textbf{One policy across dynamics and units.} Policies trained over randomised dynamics transfer to hardware
 \cite{peng2018randomization}. One policy has flown several quadrotors \cite{molchanov2019multireal} and, with a latent
 estimated online, very different ones \cite{zhang2023nearhover}, as rapid motor adaptation does for legged robots
-\cite{kumar2021rma}. That a short calibration can adapt a policy to a held-out physical unit was shown by SPACE: an
-imitation-learned policy, unchanged, on a second Franka arm, through a linear action adapter fitted on about a minute of
-calibration \cite{lee2026space}. Found-adapt steers a frozen policy by a latent fitted from target-domain transitions, in
-simulation only \cite{da2026latent}. We test two other routes on hardware units of one small robot: the calibration as a
-dynamics model for fine-tuning in simulation, and as a latent input.
+\cite{kumar2021rma}. Found-adapt steers a frozen policy by a latent fitted from target-domain transitions, in simulation
+only \cite{da2026latent}. SPACE is the closest to our question \cite{lee2026space}. On a second Franka arm of the same
+model, an imitation-learned policy that outputs control commands fell from 98~\% to 18~\% success, while one that outputs
+displacements, turned into commands by an adapter fitted on about a minute of calibration and updated online, reached
+84~\%. We test two other routes, on units of one small robot: the calibration as a dynamics model for fine-tuning in
+simulation, and as a latent input.

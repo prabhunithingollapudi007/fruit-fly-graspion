@@ -1,10 +1,11 @@
-Units of a cheap vibration-driven robot move differently under the same command. We ask how many of a further unit's
-own drives a model of its motion needs when it starts from earlier units' data, and whether a tracking policy gains from
-such a calibration, in two hardware studies whose tests were fixed and committed before either was scored. On seven
-units of a two-vibration-motor robot, earlier units' maps helped a further unit's model up to about 16 of its own
-drives, and about 48 own drives (7~min) matched the table of its full grid with or without them (one unit, and
-exploratory on six). For tracking a figure-8, reinforcement-learning policies trained in simulation on three other units
-tracked six units held out from their training at 0.5--1.0~cm, and fine-tuning them on a 16-drive calibration was not
-shown to help (post hoc, mean gain $-0.01$~cm, 95~\% interval $-0.13$ to $+0.10$~cm). Nor was a policy trained with a
-latent input and given the latent identified from the calibration, against one trained the same way without it.
-Calibrations of 48 drives and model-based control were not tested downstream.
+Units of a cheap vibration-driven robot move differently under the same command, and the usual answer is to calibrate
+each one. We ask what a calibration adds once a tracking policy has been trained on other units. In a blind, pre-planned hardware
+study, reinforcement-learning policies trained in simulation on the measured motion of
+three units tracked a figure-8 on six held-out units at 0.5--1.0~cm, and every lap finished. Fine-tuning them on a
+2-min calibration of the unit was not shown to help (post hoc, mean gain $-0.01$~cm, 95~\% interval $-0.13$ to
+$+0.10$~cm). Exploratory analyses suggest why: along the driven laps, the calibrated model predicted the unit's motion
+hardly better than the mean of other units did, and tables from the unit's own full grid, one to five weeks old,
+predicted it worse. A better model may still pay: in an earlier study, stopped early, policies trained on a unit's own
+full grid tracked closer than policies trained on six others on three of four units. In open loop, about 48 own drives
+(7~min) matched the full grid, while a planned test of an 8-drive model was not confirmed. All results are for one
+robot model.

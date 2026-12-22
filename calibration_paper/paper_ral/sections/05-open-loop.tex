@@ -1,0 +1,67 @@
+\section{Open loop: what a few drives give a model}\label{sec:openloop}
+
+This study, run before the tracking study, asks how good a model of a unit is after $k$ of its own drives, and what other
+units' data add.
+
+\textbf{Method.} Units 10 to 15 are held out in turn. A model gets $k$ of the unit's grid drives and is scored on
+validation drives never used for fitting: a fixed list of 20 drives, each driven twice, and for unit 10 18 drives of its
+own. A drive takes 8.6~s of session time, so 16 drives take 2.3~min and 48 take 6.9~min. Besides the models of
+Sec.~\ref{sec:robot} we score the unit's own full table, a GP on the unit's own $k$ drives alone (\emph{own GP}), and the
+model of the planned test: the base plus two parameters per output, one for each motor's strength, with a Gaussian prior
+from the other units and I-optimal drives, as in Bayesian sensor calibration \cite{berger2022bayesian}. The other models
+get space-filling drives. Two tests and the script were fixed before the single scored run, when the drives had already
+been recorded.
+
+\textbf{Planned tests.} With 8 drives, the two-parameter model was to beat the base by at least 5~\%. This is not
+confirmed (Table~\ref{tab:oltests}): it is better on 3 of 6 units, by 0.89 on the mean (95~\% $t$-interval $-0.60$ to
+$+2.39$, $p = 0.125$). Two other two-parameter forms, run in parallel, did no better. The second test, that it comes within 10~\% of the own table (a margin of 0.42), was to be run only
+after the first held; the model misses it by far. Its form looks like the limit, not the number of drives: fitted to a
+unit's whole grid it still scores 5.68, against 4.23 for the own table and 6.89 for the base. The own table is itself an
+imperfect yardstick, since a GP on the same grid scores 3.94.
+
+\textbf{Own drives and other units (exploratory).} With 48 drives the own GP scores 4.21 and base + correction 4.26,
+level with the full table's 4.23 in half its time (Fig.~\ref{fig:openloop}). The own GP is within 0.42 of the table on
+6 of 6 units, and base + correction on 5 of 6. Other units' data matter only below that. Against the own GP, the base is
+worth 0.56 on the mean at 8 drives, but it helps on only 3 of 6 units; at 16 drives it is worth 0.14 and helps on 4 of 6,
+and from 32 on nothing. One unit carries much of this: on unit 14 the base is worth 2.14 at 8 drives and 0.80 at 16. A
+larger base would change little: going from two to five units moves base + correction at 48 drives from 4.47 to 4.26. The
+LV-GP did not pass its comparison with base + correction (Table~\ref{tab:oltests}).
+
+\textbf{A unit recorded later.} Unit 16 was calibrated by a 48-drive session under a rule fixed before its data: later
+units get this short session instead of a grid if base + correction scores at most 10~\% above the unit's own table. It
+scored 2.88 against 3.23, inside the limit of 3.55; the own GP scored 2.73 and the LV-GP 2.72. At 16 drives the base was
+still ahead, 3.33 against 4.09 for the own GP. This is one unit, reported descriptively, and its order favours the short
+session: the validation drives followed it on the same charge, the grid came 18--42~min later.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{fig2_openloop}
+\caption{Open loop, validation score (lower is better). (a) Mean over six held-out units against the number of own
+drives; the base holds five units. (b) The same per unit at 48 drives, as the difference from the unit's own full table
+(its score in brackets); shaded: within the planned margin of 0.42 or better. (c) Unit 16, calibrated by a 48-drive
+session.}
+\label{fig:openloop}
+\end{figure*}
+
+\begin{table}[t]
+\centering
+\caption{Open-loop tests (score units)}\label{tab:oltests}
+\footnotesize
+\setlength{\tabcolsep}{2.2pt}
+\begin{tabular}{@{}lccl@{}}
+\toprule
+test & mean & units & $p$, outcome \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{Planned: two-parameter model, 8 drives}} \\
+better than the base & $+0.89$ & 3/6 & 0.125, not confirmed \\
+near the own table$^a$ & $-1.34$ & 1/6 & 0.891, not tested \\
+\multicolumn{4}{@{}l}{\emph{Exploratory, fixed before its run: LV-GP better than base + correction}} \\
+8 drives & $-0.06$ & 2/6 & 0.562, did not pass \\
+16 drives & $-0.17$ & 2/6 & 0.609, did not pass \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\raggedright\footnotesize Positive favours the claim; ``units'' counts those in favour. One-sided exact sign-flip tests, not
+corrected for multiple tests. $^a$Margin minus the difference; shown descriptively.
+\end{table}

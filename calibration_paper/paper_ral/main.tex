@@ -1,9 +1,11 @@
-% RA-L draft (2026-12-18), restructured around the frozen claims of ../PLAN.md (sections 1-6). Every number is in
+% RA-L draft (2026-12-18; tracking study first since 2026-12-22), restructured around the claims of ../PLAN.md (sections 1-6; reopened on 2026-12-22 for two exploratory analyses, section 9). Every number is in
 % PLAN.md section 4 (evidence map), with its file in the graspion-calibration repository. The pre-hardware draft is
 % kept unchanged in ../paper/.
 %
 % Build (TinyTeX, not on PATH):  pdflatex main; bibtex main; pdflatex main; pdflatex main
 % Double-anonymous review: no author names, no lab, no acknowledgements until acceptance.
+% The owner, before submission: text, analysis code and figures were prepared with an AI assistant (Claude). IEEE asks
+% authors to disclose AI-generated content; check the current policy for where it goes under double-anonymous review.
 \documentclass[letterpaper, journal]{IEEEtran}
 
 \usepackage[utf8]{inputenc}
@@ -22,12 +24,12 @@
 
 \begin{document}
 
-\title{What Earlier Units Tell About the Next:\\
-Few-Shot Calibration and Policy Tracking on Seven Vibration-Driven Robots}
+\title{Policy Tracking on Held-Out Units of a Vibration-Driven Robot,\\
+With and Without a Short Calibration}
 
 \author{Anonymous Authors}
 
-\markboth{IEEE Robotics and Automation Letters. Preprint version, under review}{Anonymous: what earlier units tell about the next}
+\markboth{IEEE Robotics and Automation Letters. Preprint version, under review}{Anonymous: policy tracking on held-out units}
 
 \maketitle
 
@@ -42,8 +44,8 @@ Calibration and identification, swarm robotics, reinforcement learning, sim-to-r
 \input{sections/01-introduction}
 \input{sections/02-related-work}
 \input{sections/03-robot-data}
-\input{sections/04-open-loop}
-\input{sections/05-downstream}
+\input{sections/04-tracking}
+\input{sections/05-open-loop}
 \input{sections/06-discussion}
 
 \bibliographystyle{IEEEtran}

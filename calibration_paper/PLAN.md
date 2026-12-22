@@ -166,7 +166,7 @@ named.
 
 ## 7. Before writing (in order; no robot time)
 
-1. **GRASP lab and authorship** (robot, rig, platform paper): blocking.
+1. **GRASP lab and authorship** (robot, rig, platform paper): later, not a blocker (the owner, 2026-12-22).
 2. **Claims frozen (done, 2026-12-16):** sections 1-6. The post-hoc analyses the paper may use are exactly two:
    `posthoc.txt` (F's interval, the residual SDs) and the leave-one-out pilot's figure-8 scores beside Table II. No
    other analysis is added.
@@ -257,3 +257,38 @@ stored files, and a cold RA-L review) and corrected, on the owner's go:
 - Citations not read in full dropped (Neural-Fly, Rubenstein 2014, Raoufi 2023); I-optimal design cites Berger 2022.
 - `GC/data/2026-12-16_paper/check_draft.py` recomputes 52 of the draft's numbers from the stored outputs and finds each
   in the text; run it after every edit of the draft.
+
+2026-12-22, the order of the paper (proposed by Claude after a review of the project; the owner: "focus on what we have
+on our plate", no further experiments). No claim, analysis or experiment added:
+- The tracking study comes first (title, abstract, introduction, `04-tracking.tex`), the open-loop study second
+  (`05-open-loop.tex`); section 3's order and section 1's candidate title are superseded. The new title, "Policy
+  Tracking on Held-Out Units of a Vibration-Driven Robot, With and Without a Short Calibration", awaits the owner's yes.
+- "Earlier units helped up to about 16 drives" is narrowed to "on average, not on every unit": against the own GP the base
+  is worth 0.56 at 8 drives (3 of 6 units) and 0.14 at 16 (4 of 6), counted from the stored per-unit scores (`lvgp.json`).
+- The discussion states that how long a calibration lasts was not tested. The joint table of tests is split by study.
+- `check_draft.py` follows the new section numbers and checks the two unit counts (54 numbers).
+- v4ZGu_14 stays in the open-loop study (the owner, 2026-12-22). It is out of the tracking study only
+  (`GC/docs/fleet-adaptation-plan.md`, section 3): its grid and validation drives of 2026-11-25 are complete and come
+  before its right-turn fault was seen (2026-12-10).
+
+2026-12-22, rewrite after a comparison with published papers and an independent agent review (5/10, major revision). The
+owner chose to reopen the claims frozen on 2026-12-16 for two exploratory analyses of stored data; no new experiments:
+- **New Sec. V, "Why did the calibration add so little?"**, labelled exploratory. Scripts and outputs:
+  `GC/data/2026-12-22_posthoc/`. (1) `stored_tables`: on the 16 drives of 2026-12-15 the mean of the other six tables
+  predicts better than the unit's own stored table on 4 of 6 units (3 of 5 without fzZjN_13's new legs); Y8Uif_16's table
+  went from 2.88 to 7.11 on the same 16 drives in a week. (2) `lap_model`: along the scored laps F's calibrated model
+  scores 2.97 against the base's 3.06 (closer on 4 of 6), the own stored tables 4.00 (worse than the base on 6 of 6).
+  Wording: "may age", never "drift"; battery, camera set-up, legs and LED cover changed too.
+- "How long a calibration lasts was not tested" is replaced by (1); the planned repeat of a grid still never ran. "F was
+  fine-tuned on a model better than the base" is replaced by (2).
+- **The leave-one-out study** has its own table (`own_policy`: circles too, paired laps: own closer in 8, 8, 8 and 0 of
+  8). Newly disclosed: both its policies rolled the pose forward with the unit's own table. Still "not confirmed".
+- Added from stored outputs: the simulated prediction for F (0.16 cm, p 0.062); a simulated single-unit policy's losses on
+  units 15 and 16 (`2026-12-09_rl_sim_sweep`); unit 14's share of the base's worth (2.14, 0.80).
+- **Names in the paper:** units by tag number; Z0, Z, L, F are hand-varied, shared, latent, fine-tuned; B0, B1, M1, C-1
+  and C-0 are written out. The tracking tests are now the last rows of Table I.
+- Corrected: ARK does not show a calibration (its authors leave it to later work); SPACE's 84 % is a displacement policy
+  with an adapter, against 18 % for a policy that outputs commands; the data are "to be released", not "released".
+- Figures: Fig. 1 is the arena frame with a lap drawn on it; Fig. 3 shows all six units' laps. Dropped: the open-loop
+  detail on one-motor drives (78 %, 15-90 %; in `GC/data/README.md`).
+- `check_draft.py` checks 72 numbers. Open for the owner: the title, a close-up photo, the AI disclosure, a read-through.

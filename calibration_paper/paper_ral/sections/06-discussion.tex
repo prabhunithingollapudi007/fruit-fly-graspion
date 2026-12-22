@@ -1,40 +1,50 @@
 \section{Discussion and limitations}\label{sec:discussion}
 
-\textbf{The rule.} For this robot, a base of earlier units is worth having when a further unit can spare only a few
-drives, up to about 16. If it can spare about 48, 7~min, its own drives match the table of its full grid with or without
-the base (one unit, and exploratory on six), in half the grid's time. For tracking this path, policies trained on three
-other units tracked six held-out units at 0.5--1.0~cm, and we could not show that a 16-drive calibration improves on that.
+\textbf{What to do with a further unit.} To track this path with this robot, start with a policy trained on other units:
+three were enough for 0.5--1.0~cm. If a model of the unit is wanted for its own sake, about 48 drives, 7~min, match its
+full grid with or without other units' data (one unit, and exploratory on six). The
+stored tables of Sec.~\ref{sec:why} suggest using it soon after it is recorded.
 
-\textbf{The two halves do not meet.} Downstream we tested 16 drives, not the 48 that open loop asks for. In open loop,
-base + correction with a base of three units scores 5.13 at 16 drives, about two thirds of the way from no calibration
-(7.14) to the unit's table (4.23); these are means over grid subsamples, and F's own calibrations were not scored this
-way. On that evidence F was fine-tuned on a model better than the base but short of the unit's own table. Whether a 48-drive calibration, or a controller that uses the model directly, gains downstream is open. The
-earlier study's own-grid policies hint that there is room.
+\textbf{Why sharing may suffice here.} The units differ by about as much as a turn rate of half a radian per second, yet
+the shared policies held them to a centimetre. A likely reason is feedback: the policy sees the pose seven times a second
+and can correct a turn before it becomes a large error. We did not test this, for instance by slowing the
+camera. It would also explain the contrast with SPACE \cite{lee2026space}, where a policy trained on one arm mostly
+failed on the next: ours trained on three units and varied dynamics, and tracks a slow path from its own position error. In an
+earlier simulation, a policy trained on unit 10 alone lost the reference in 37~\% of figure-8 laps on unit 15 and 21~\% on
+unit 16, where the shared policies lost none; the training recipes differ, and that policy was not driven on them.
 
-\textbf{Limitations.} The study covers one robot model, seven units, one path, and one charge per unit downstream.
-\emph{Open loop:} the six units' curves subsample grid sessions, and six is the fewest units the planned tests allow.
-Two units' validation drives came a day after their grids, and three units drove the halves of their grids without a
-recharge between them. The plan changed while the units were being recorded, each change logged, and B1 alone was looked
-at once on three units to check the data, before the frozen run. The planned confirmation sessions and day-to-day repeat
+\textbf{When a calibration could pay.} In open loop, 16 drives on a base of three units took the score about two thirds of
+the way from no calibration (7.14) to the unit's table (4.23), at 5.13 (means over grid subsamples). Along the laps almost
+nothing of that gain was left. A calibration that concentrates its drives on the commands a policy uses, or 48 drives in
+place of 16, taken in the same charge, are the natural next tests. The own-table policies of the earlier study suggest that
+there is room.
+
+\textbf{Limitations.} The studies cover one robot model and seven units; the blind study has one path, one charge per unit
+and one seed per unit, so seed and unit are confounded. No model-based controller was compared, and no policy
+trained on a single other unit beyond one circle lap on unit 11.
+\emph{Held out} means held out from policy training and from the base. No unit was new to us: the simulator's timing, noise
+and reward were set on unit 10, the path was chosen with all seven units' tables, and the 16 drives and the form of the
+correction with six. Two unscored rehearsal charges came before the freeze, one of them on a held-out unit, 11, with
+the other round's policies.
+\emph{Units:} that all 48 laps finished rests on two decisions. Unit 14 was left out before the split because it could no
+longer turn right. Unit 13 had its worn legs replaced after simulation had predicted that every policy would lose it, and
+before it was driven; its table, one of round 1's training tables, describes the old legs. In a check before each charge, the
+pivots of the units still on their original legs turned at 0.57--1.89 times their tables' rates, and unit 13's at up to 3.75
+times.
+\emph{Protocol:} the calibration ran in the first 3~min of a charge and the laps 18--25~min in. Blinding was procedural: the
+logs could have been scored earlier, and the files cannot show that they were not. While one unit drove, the next charged,
+switched on; whether it was within the infrared remote's range was not recorded.
+\emph{Open loop:} the six units' curves subsample grid sessions, and six is the fewest units the planned tests allow. Two
+units' validation drives came a day after their grids, and three units drove the halves of their grids without a recharge
+between them. The plan changed while units were being recorded, each change logged, and the own tables of three units were
+scored once to check the data before the frozen run. The planned confirmation sessions and the day-to-day repeat of a grid
 were never run.
-\emph{Battery:} units are meant to drive only on a full charge, above 3.7~V under load, where one unit kept its full
-speed. The voltage was not recorded for four units of the open-loop study or for any downstream charge; one unit's grid
-has 13 drives below 3.7~V, and the further unit's sessions did not all start on a fresh charge.
-\emph{Downstream:} two unscored rehearsal charges came before the freeze, one of them on a held-out unit, XDSqQ\_11,
-with the other round's policies. The calibration ran in the first 3~min of a charge and the laps 18--25~min in. Blinding was
-procedural: the logs could have been scored earlier, and the files cannot show that they were not. Each held-out unit
-had its own seed, so seed and unit are confounded. While one unit drove, the next charged, switched on; whether it was
-within the infrared remote's range was not recorded.
-\emph{Units:} that all 48 laps finished rests on two decisions. One unit was left out before the split because it could
-no longer turn right. Another had its worn legs replaced after simulation had predicted that every arm would lose it, and
-before it was driven; its table, one of round 1's training tables, describes the old legs. Before each charge, the units'
-pivots turned at 0.57--1.89 times their stored tables' rates, and the re-legged unit's at up to 3.75 times; most tables
-had been recorded with an earlier camera set-up.
-\emph{Held out} means held out from policy training and from the base. No unit was new to us: the simulator's timing,
-noise and reward were set on udZn9\_10, the path was chosen with all seven units' tables, and the 16 drives and the
-form of the correction with six.
+\emph{Battery:} units are meant to drive only above 3.7~V under load. The voltage was not recorded for four units of the
+open-loop study or for any tracking charge, and unit 15's grid has 13 drives below 3.7~V.
 
-\textbf{Conclusion.} Earlier units help a further unit's model up to about 16 of its own drives and add little after that;
-policies trained on three units tracked six held-out ones on this path without a calibration, and a 16-drive calibration
-was not shown to improve on them. The planned tests behind this mostly found nothing, and we report them as they came
-out, for one robot model and seven units.
+\textbf{Conclusion.} Policies trained in simulation on three units of a vibration-driven robot tracked six held-out ones to
+within about a centimetre. A 2-min calibration was not shown to improve on them, and along the laps it had hardly improved
+the model it was meant to supply. Nor did a full grid keep: tables one to five weeks old predicted the laps worse
+than the mean of other units.
+For this robot, sharing a policy across units came first; whether a longer or fresher calibration then pays is the open
+question.
