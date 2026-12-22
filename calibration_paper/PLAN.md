@@ -17,7 +17,7 @@ That units of a minimal two-vibration-motor robot (GRASPion brainbot) differ is 
 The question is the owner's (2026-12-04): a model of a further unit, continuous in the drive pair (L, R), built from
 earlier units' recorded motion as a base and corrected with a few of the unit's own drives, for a downstream task of
 moving with intent (MPC, RL or other). How few drives does it take, what do the earlier units contribute, and does the
-downstream task gain from it? Seven units, two studies whose plans were fixed and committed before their data:
+downstream task gain from it? Seven units, two studies whose tests were fixed and committed before either was scored:
 
 - **Open loop.** With 8 drives, a two-parameter-per-output basis on a fleet prior did not reliably beat no calibration,
   and was far from the unit's own grid (six units). The earlier units help only at small k: a base of four is worth
@@ -43,7 +43,7 @@ correction, latent-variable GPs, randomised PPO); the contribution is a planned 
 question, with the answer it gave.
 
 **Framing and venue test (the owner, 2026-12-16).** The paper's value is a usable rule, stated with its uncertainty,
-made credible by the method (plans fixed before the data, blind scoring, frozen code, re-scored from raw logs); it is
+made credible by the method (tests fixed before scoring, blind scoring downstream, frozen code, re-scored from raw logs); it is
 not presented as a method paper. The test: the abstract states the rule in two sentences without hedging every clause.
 If it can, the paper goes to RA-L; if it cannot, it is an arXiv data report or a workshop paper. Draft of the two
 sentences (every number in section 4):
@@ -141,7 +141,9 @@ named.
 - Results on units beyond the six are "reported per unit, descriptive" (fewshot plan, section 10, 2026-12-04); never
   "confirmed".
 - "The policy" is six networks (two training triples, three seeds).
-- "Fixed and committed before the data (hashes)" and "re-scored from the raw logs"; not "pre-registered" without that
+- "Fixed and committed before it was scored (hashes)" for the open-loop study (its drives were already recorded and its
+  plan changed during recording, logged), "frozen before its first scored charge" for the downstream one (an unscored
+  rehearsal on XDSqQ_11 came before); and "re-scored from the raw logs"; not "pre-registered" without that
   explanation, and the method is not sold as the strength.
 - The leave-one-out study is reported as decided "not confirmed", four of seven units run, with its flaws.
 - One path (40-s figure-8), seven units of one robot model, one charge per unit, on one day.
@@ -235,3 +237,23 @@ floor (`all.txt`) instead of the README's median scatter.
 2026-12-16, references: Da et al. read in full (sim-to-sim only), so L's sentence is written in the fleet plan's
 section 2 form and its evidence-map row gives its numbers; no claim changes. Klingner et al. 2014 read in full: the
 Droplet has three vibration motors and is calibrated by timing offsets, not a motion model; the sentence is corrected.
+
+2026-12-22, the draft `paper_ral/` (written 2026-12-18) checked by two independent reviewers (an audit against the
+stored files, and a cold RA-L review) and corrected, on the owner's go:
+- **A claim of this plan was wrong and is corrected** (sections 1 and 5): the open-loop study's tests were not fixed
+  "before its data". Its plan was committed on 2026-11-24, after the first unit's grid and validation drives
+  (2026-11-12), and changed during recording (logged; one interim look at B1 on three units). True: the evaluation was
+  frozen and committed (`04f1a21`) before its single scored run. The downstream study was frozen before its first
+  scored charge, after two unscored rehearsals, one on XDSqQ_11.
+- Errors in the draft: the own GP's settings come from its own drives; the base's worth now uses the base of five that
+  Fig. 2a plots (0.56 at 8 drives, 0.14 at 16; section 4 lists the base of four, 0.49 and 0.08); Z trained on 128
+  generated units per round; an unsourced camera frame rate dropped; DRIVE is not said to use an uninformative prior.
+- Overstatements removed: that calibration was "unnecessary" or that its value "lies in the model" (the fixed decision
+  of the fleet plan's section 10 is stated instead); "only below about 16" is now "up to about 16"; Z0 against Z.
+- Two clarifications added from stored outputs, both narrowing: per unit at 48 drives, the own GP is within C-0's
+  margin of the unit's table on 6 of 6 and base + correction on 5 of 6 (`owncal.txt`, exploratory); C-1's planned
+  t-interval (-0.60, +2.39) (`all.txt`). Not added: an interval for L, the noise floor in score units, the
+  simulator's prediction against F's interval (each would be a further post-hoc analysis).
+- Citations not read in full dropped (Neural-Fly, Rubenstein 2014, Raoufi 2023); I-optimal design cites Berger 2022.
+- `GC/data/2026-12-16_paper/check_draft.py` recomputes 52 of the draft's numbers from the stored outputs and finds each
+  in the text; run it after every edit of the draft.

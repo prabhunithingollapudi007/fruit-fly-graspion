@@ -1,0 +1,10 @@
+Units of a cheap vibration-driven robot move differently under the same command. We ask how many of a further unit's
+own drives a model of its motion needs when it starts from earlier units' data, and whether a tracking policy gains from
+such a calibration, in two hardware studies whose tests were fixed and committed before either was scored. On seven
+units of a two-vibration-motor robot, earlier units' maps helped a further unit's model up to about 16 of its own
+drives, and about 48 own drives (7~min) matched the table of its full grid with or without them (one unit, and
+exploratory on six). For tracking a figure-8, reinforcement-learning policies trained in simulation on three other units
+tracked six units held out from their training at 0.5--1.0~cm, and fine-tuning them on a 16-drive calibration was not
+shown to help (post hoc, mean gain $-0.01$~cm, 95~\% interval $-0.13$ to $+0.10$~cm). Nor was a policy trained with a
+latent input and given the latent identified from the calibration, against one trained the same way without it.
+Calibrations of 48 drives and model-based control were not tested downstream.

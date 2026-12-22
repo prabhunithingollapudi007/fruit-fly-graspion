@@ -1,0 +1,83 @@
+\section{Open loop: calibrating a further unit}\label{sec:openloop}
+
+\textbf{Models.} Each predicts $u_1$ and $\omega$ at any pair of levels. \emph{B0}, no calibration: the \emph{base}
+$\bar m$, the mean of the other units' tables. \emph{B1}: the unit's own full-grid table. \emph{M1}: the base plus two
+parameters per output,
+\begin{equation}
+y(L,R) = \bar m(L,R) + w_1\phi_1(L,R) + w_2\phi_2(L,R),
+\end{equation}
+where $\phi_1 = [\bar m(1.05L, R) - \bar m(0.95L, R)]/0.1$ is the base's response to a scaled left level and $\phi_2$
+the same for the right, with a Gaussian prior on $(w_1, w_2)$ from the other units' fits and a closed-form update, as in
+Bayesian sensor calibration \cite{berger2022bayesian}. \emph{Base + correction}: the base plus one GP per output
+(squared exponential in $L, R$) on what the base misses \cite{hewing2020cautious}. \emph{Own GP}: no base, a linear
+trend plus a GP. \emph{LV-GP}: one GP per output over $(L, R, h)$ with a two-dimensional latent $h$ per unit, after
+\cite{saemundsson2018lvgp}; a further unit's $h$ is inferred from its drives. In every fold all settings come from the
+other units, except the own GP's, which are fitted on the unit's own $k$ drives.
+
+\textbf{Protocol.} Six units (all but Y8Uif\_16) are held out in turn. A model gets $k$ of the unit's drives, one from
+each of $k$ cells of its recorded grid. M1's cells are I-optimal: chosen greedily to minimise the mean predicted
+variance over the grid \cite{berger2022bayesian}; the other models get space-filling cells. A drive takes 8.6~s of
+session time, so 16 drives take 2.3~min and 48 take 6.9~min. Two tests were fixed beforehand, both one-sided exact
+sign-flip tests of the mean over the six units at $p \le 0.05$. \emph{C-1}: M1 with 8 drives beats B0, by at least
+5~\% of B0's score. \emph{C-0}, tested only if C-1 holds: M1 with 8 drives comes within 10~\% of B1's mean score, a
+margin of 0.42.
+
+\textbf{Planned tests.} C-1 is not confirmed (Table~\ref{tab:tests}): M1 is better than B0 on 3 of 6 units, by 0.89 on
+the mean (95~\% $t$-interval $-0.60$ to $+2.39$, $p = 0.125$). Two other two-parameter bases, run in parallel, did no
+better. C-0 was therefore not tested; M1 is 1.76 worse than B1 on the mean, far outside the margin. The basis, not the
+number of drives, looks like the limit: M1 fitted to a unit's whole grid still scores 5.68, against 4.23 for B1 and 6.89
+for B0. B1 is itself a weak yardstick. A GP on the whole grid scores 3.94, and on the five units that drove the fixed
+list the one-motor drives carry 78~\% of B1's squared error (15--90~\% per unit). A larger B1 also makes C-0's margin
+easier to meet, and M1 still misses it.
+
+\textbf{What the earlier units add (exploratory).} These analyses were written after the planned result, on the same
+units and validation drives. Against the own GP, the base is worth 0.56 at 8 drives, 0.14 at 16 and nothing from 32 on
+(Fig.~\ref{fig:openloop}a). At 48 drives the own GP scores 4.21 and base + correction 4.26, against 4.23 for B1. One
+unit, XDSqQ\_11, carries a third of that mean, so the result is better read per unit (Fig.~\ref{fig:openloop}b): the own
+GP is within C-0's margin of the unit's table on 6 of 6 units, and base + correction on 5 of 6. More earlier units would
+change little: going from two to five moves base + correction at 48 drives from 4.47 to 4.26. The LV-GP did not pass a
+comparison with base + correction that was fixed before its single run (Table~\ref{tab:tests}).
+
+\textbf{A further unit.} Y8Uif\_16 was then calibrated by a 48-drive session, two interleaved lists of 24, under a rule
+fixed before its data: if base + correction scores at most 10~\% above the unit's own table, later units get the short
+session instead of a grid. It scored 2.88 against 3.23, inside the limit of 3.55. The own GP scored 2.73 and the LV-GP
+2.72; at 16 drives the base was still ahead, 3.33 against 4.09 for the own GP (Fig.~\ref{fig:openloop}c). This is one
+unit, reported descriptively, and its order favours the short session: the validation drives followed it on the same
+charge, the grid came 18--42~min later.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{fig2_openloop}
+\caption{Open loop, validation score (lower is better). (a) Mean over six held-out units against the number of own
+drives; M1 uses I-optimal cells, the other models space-filling ones; the base holds five units. (b) The same per unit
+at 48 drives, as the difference from the unit's own table (B1, value in brackets); shaded: within C-0's margin of 0.42
+or better. (c) The further unit, calibrated by a 48-drive session.}
+\label{fig:openloop}
+\end{figure*}
+
+\begin{table}[t]
+\centering
+\caption{Tests of both studies}\label{tab:tests}
+\footnotesize
+\setlength{\tabcolsep}{2.2pt}
+\begin{tabular}{@{}llccl@{}}
+\toprule
+test & statistic & in favour & $p$ & outcome \\
+\midrule
+\multicolumn{5}{@{}l}{\emph{Open loop, planned (score units)}} \\
+C-1: M1, 8 drives, beats B0 & mean $+0.89$ & 3/6 & 0.125 & not confirmed \\
+C-0: M1, 8 drives, near B1$^a$ & mean $-1.34$ & 1/6 & 0.891 & not tested \\
+\multicolumn{5}{@{}l}{\emph{Open loop, exploratory, comparison fixed before its run}} \\
+LV-GP beats base+corr., 8 & mean $-0.06$ & 2/6 & 0.562 & did not pass \\
+LV-GP beats base+corr., 16 & mean $-0.17$ & 2/6 & 0.609 & did not pass \\
+\multicolumn{5}{@{}l}{\emph{Downstream, planned (cm)}} \\
+F (primary): Z $-$ F & median $-0.04$ & 2/6 & 0.609 & not shown \\
+L: Z $-$ L & median $-0.20$ & 2/6 & 0.906 & not shown \\
+Generated units: Z0 $-$ Z & median $+0.03$ & 4/6 & 0.281 & not shown \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\raggedright\footnotesize Positive favours the claim; ``in favour'' counts units. All $p$ are one-sided exact sign-flip
+tests, without correction for multiple tests. $^a$Margin minus the difference; shown descriptively.
+\end{table}

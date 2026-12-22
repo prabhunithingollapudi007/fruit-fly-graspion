@@ -1,0 +1,23 @@
+\section{Related work}\label{sec:related}
+
+\textbf{Calibrating units of one model.} Bayesian sensor calibration builds a prior from earlier specimens of a sensor
+type and calibrates a further specimen from a reduced, optimally chosen set of conditions, checked by leaving one
+specimen out \cite{berger2022bayesian}; we carry that scheme to a robot whose model is a map over two motor levels. DRIVE
+identifies uncrewed ground vehicles from random commands and reports error against driving time \cite{baril2024drive}.
+Models transfer between robots through a source robot's model as a Gaussian-process (GP) prior mean
+\cite{sorocky2020selection}, a learned map from a source robot \cite{helwa2017transfer}, a GP on the residual of a nominal
+model \cite{hewing2020cautious}, or a latent variable per system \cite{saemundsson2018lvgp}; a hierarchical model of four
+nominally identical helicopter blades lets a blade with little data borrow from the others \cite{dardeno2024frf}.
+Closest to our robot, Klingner et al.\ calibrate each of four three-motor Droplets by a Nelder--Mead search over pulse
+timings with an overhead webcam, which equalises pivots but gives no model over the drive range
+\cite{klingner2014droplet}. An arena for Kilobots calibrates their motors in parallel \cite{reina2017ark}, and their
+calibration is said, without data, to drift \cite{benzion2023morphological}.
+
+\textbf{One policy across dynamics and units.} Policies trained over randomised dynamics transfer to hardware
+\cite{peng2018randomization}. One policy has flown several quadrotors \cite{molchanov2019multireal} and, with a latent
+estimated online, very different ones \cite{zhang2023nearhover}, as rapid motor adaptation does for legged robots
+\cite{kumar2021rma}. That a short calibration can adapt a policy to a held-out physical unit was shown by SPACE: an
+imitation-learned policy, unchanged, on a second Franka arm, through a linear action adapter fitted on about a minute of
+calibration \cite{lee2026space}. Found-adapt steers a frozen policy by a latent fitted from target-domain transitions, in
+simulation only \cite{da2026latent}. We test two other routes on hardware units of one small robot: the calibration as a
+dynamics model for fine-tuning in simulation, and as a latent input.

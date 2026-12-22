@@ -23,6 +23,15 @@ first. "Local" = a PDF in graspion-calibration `papers/` (text in `papers/txt/`)
 | Klingner, Kanakia, Farrow, Reishus, Correll 2014, IROS (Droplets) | full text, 2026-12-16 (`papers/`, university access) | corrected sentence: per-unit calibration of the Droplet, a robot with **three** vibration motors, by a hardware-in-the-loop Nelder-Mead search over each motor's pulse-timing offsets, with IR commands and an overhead webcam tracking a fiducial; scored by the radius of a circle fitted to the motion. Four robots calibrated; a convergence plot per robot over optimisation passes (not against time or drives); the calibrated values differ widely between robots; open-loop square and triangle runs end 1.4-3.3 cm off. No drift measured; the authors note the calibration still needs significant manual labour per robot. It calibrates pulse timings to equalise pivots, not a motion model over the drive range. |
 | Da, Kutralingam, Xiang, Wei 2026, ICLR, "Latent Adaptation of Foundation Policies for Sim-to-Real Transfer" | full text, 2026-12-16 (`papers/`) | a foundation policy pi(a\|s, z), trained on unlabelled offline trajectories (zero-shot RL, Hilbert representations), stays frozen; a latent z is fitted from target-domain transitions (least squares on the representation, plus a dynamics signature and a small adapter network). All experiments are sim-to-sim: the "real" domain is the same simulated Walker benchmark with changed gravity or friction; no hardware, no units of a robot model. Nearest work for the latent arm (L) in mechanism, not in setting. |
 
+## Cited as the source of a tool or the platform, not for a finding
+
+Novkoski et al. 2026 (the robot; full text read in 2026-10/11, PLAN_2026-10-29.md section 5); Schulman et al. 2017 (PPO)
+and Garrido-Jurado et al. 2014 (ArUco), **not read in full**: named only as what was used.
+
+Ben Zion et al. 2023 (local, `kilobot_exoskeleton2021`): Kilobots need lengthy calibration of each vibrator, and the
+calibration is said to drift, without data. Dropped on 2026-12-22 because they were not read in full: O'Connell et al.
+2022 (Neural-Fly), Rubenstein et al. 2014, Raoufi et al. 2023.
+
 ## Not reachable here: dropped from the RA-L paper
 
 Vartholomeos and Papadopoulos 2006; Bócsi et al. 2013; Bull et al. 2021 (Dardeno 2024 carries the population idea);

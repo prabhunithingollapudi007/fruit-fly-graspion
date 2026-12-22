@@ -1,0 +1,37 @@
+\section{Robot, rig and data}\label{sec:robot}
+
+\textbf{Robot and rig.} GRASPion \cite{novkoski2026graspion} is a 17~g bristlebot with two eccentric-rotating-mass
+vibration motors. Each takes a level from 0 to 120 on the firmware's scale and does nothing useful below about 55. One
+motor alone pivots the robot; both drive it forward. An overhead monochrome camera, 0.94~m above the plate, tracks a
+20-mm ArUco tag \cite{garrido2014aruco} on the robot against markers around the arena; an infrared remote sends the
+motor levels. Between drives the robot drives itself back to the centre. A drive yields the forward and sideways speeds
+and the turn rate $(u_1, u_2, \omega)$; the models below predict $u_1$ and $\omega$.
+
+\textbf{Grids.} A unit's grid takes every pair of the levels 0, 55, 60, 70, \ldots, 120 except $(0, 0)$: 80 cells. One
+session has 97 drives in 13.9~min: the 80 cells, nine repeats of one reference cell, and eight reverse drives not used
+here. (The first unit's grid is 144 drives of one day.) A unit's \emph{table} is its cell means, read bilinearly between
+levels. Seven units have a grid (Fig.~\ref{fig:units}).
+
+\textbf{Score.} A model is scored on a unit's validation drives, never used for fitting: a fixed list of 20 drives,
+each driven twice, and for the first unit 18 drives of its own. The score is the root mean square over these drives of
+\begin{equation}
+e = \sqrt{\left(\frac{\Delta u_1}{0.5~\mathrm{cm/s}}\right)^2 + \left(\frac{\Delta \omega}{0.1~\mathrm{rad/s}}\right)^2},
+\end{equation}
+lower is better. At the measured scatter $\omega$ carries about 90~\% of the noise in $e$: it is mostly a turn-rate
+score, kept so because turn-rate errors steer the robot off its path. The noise floor, the pooled spread of repeated
+drives in a cell, is 0.19--0.51~cm/s and 0.16--0.36~rad/s per unit.
+
+\textbf{How the units differ (exploratory).} Over the six units of Sec.~\ref{sec:openloop}, the between-unit standard
+deviation per cell, noise included, is 1.09~cm/s and 0.48~rad/s with both motors on, and 0.83~cm/s and 0.60~rad/s with
+one. None of the structures we tried describes every unit. Scaling each motor's level in the mean of the other units
+explains 6--66~\% of a unit's deviation from that mean (43~\% pooled), and all four directions in which the other five
+units differ explain 41~\%, where drive-to-drive noise leaves at most about 80~\% to explain.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{fig1_units}
+\caption{Each unit's table minus the mean of the seven: forward speed $u_1$ (top) and turn rate $\omega$ (bottom) over
+the left and right motor levels. Axes run over the grid's levels (0, 55, 60, 70, \ldots, 120) as equal steps. The units
+deviate in different places and with different signs, not by a common factor.}
+\label{fig:units}
+\end{figure*}

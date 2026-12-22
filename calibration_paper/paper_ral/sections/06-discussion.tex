@@ -1,0 +1,40 @@
+\section{Discussion and limitations}\label{sec:discussion}
+
+\textbf{The rule.} For this robot, a base of earlier units is worth having when a further unit can spare only a few
+drives, up to about 16. If it can spare about 48, 7~min, its own drives match the table of its full grid with or without
+the base (one unit, and exploratory on six), in half the grid's time. For tracking this path, policies trained on three
+other units tracked six held-out units at 0.5--1.0~cm, and we could not show that a 16-drive calibration improves on that.
+
+\textbf{The two halves do not meet.} Downstream we tested 16 drives, not the 48 that open loop asks for. In open loop,
+base + correction with a base of three units scores 5.13 at 16 drives, about two thirds of the way from no calibration
+(7.14) to the unit's table (4.23); these are means over grid subsamples, and F's own calibrations were not scored this
+way. On that evidence F was fine-tuned on a model better than the base but short of the unit's own table. Whether a 48-drive calibration, or a controller that uses the model directly, gains downstream is open. The
+earlier study's own-grid policies hint that there is room.
+
+\textbf{Limitations.} The study covers one robot model, seven units, one path, and one charge per unit downstream.
+\emph{Open loop:} the six units' curves subsample grid sessions, and six is the fewest units the planned tests allow.
+Two units' validation drives came a day after their grids, and three units drove the halves of their grids without a
+recharge between them. The plan changed while the units were being recorded, each change logged, and B1 alone was looked
+at once on three units to check the data, before the frozen run. The planned confirmation sessions and day-to-day repeat
+were never run.
+\emph{Battery:} units are meant to drive only on a full charge, above 3.7~V under load, where one unit kept its full
+speed. The voltage was not recorded for four units of the open-loop study or for any downstream charge; one unit's grid
+has 13 drives below 3.7~V, and the further unit's sessions did not all start on a fresh charge.
+\emph{Downstream:} two unscored rehearsal charges came before the freeze, one of them on a held-out unit, XDSqQ\_11,
+with the other round's policies. The calibration ran in the first 3~min of a charge and the laps 18--25~min in. Blinding was
+procedural: the logs could have been scored earlier, and the files cannot show that they were not. Each held-out unit
+had its own seed, so seed and unit are confounded. While one unit drove, the next charged, switched on; whether it was
+within the infrared remote's range was not recorded.
+\emph{Units:} that all 48 laps finished rests on two decisions. One unit was left out before the split because it could
+no longer turn right. Another had its worn legs replaced after simulation had predicted that every arm would lose it, and
+before it was driven; its table, one of round 1's training tables, describes the old legs. Before each charge, the units'
+pivots turned at 0.57--1.89 times their stored tables' rates, and the re-legged unit's at up to 3.75 times; most tables
+had been recorded with an earlier camera set-up.
+\emph{Held out} means held out from policy training and from the base. No unit was new to us: the simulator's timing,
+noise and reward were set on udZn9\_10, the path was chosen with all seven units' tables, and the 16 drives and the
+form of the correction with six.
+
+\textbf{Conclusion.} Earlier units help a further unit's model up to about 16 of its own drives and add little after that;
+policies trained on three units tracked six held-out ones on this path without a calibration, and a 16-drive calibration
+was not shown to improve on them. The planned tests behind this mostly found nothing, and we report them as they came
+out, for one robot model and seven units.

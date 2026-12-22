@@ -1,0 +1,52 @@
+% RA-L draft (2026-12-18), restructured around the frozen claims of ../PLAN.md (sections 1-6). Every number is in
+% PLAN.md section 4 (evidence map), with its file in the graspion-calibration repository. The pre-hardware draft is
+% kept unchanged in ../paper/.
+%
+% Build (TinyTeX, not on PATH):  pdflatex main; bibtex main; pdflatex main; pdflatex main
+% Double-anonymous review: no author names, no lab, no acknowledgements until acceptance.
+\documentclass[letterpaper, journal]{IEEEtran}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{textcomp}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+\DeclareUnicodeCharacter{00D7}{\ensuremath{\times}}
+\DeclareUnicodeCharacter{2212}{\ensuremath{-}}
+
+\graphicspath{{figures/}}
+
+\begin{document}
+
+\title{What Earlier Units Tell About the Next:\\
+Few-Shot Calibration and Policy Tracking on Seven Vibration-Driven Robots}
+
+\author{Anonymous Authors}
+
+\markboth{IEEE Robotics and Automation Letters. Preprint version, under review}{Anonymous: what earlier units tell about the next}
+
+\maketitle
+
+\begin{abstract}
+\input{sections/00-abstract}
+\end{abstract}
+
+\begin{IEEEkeywords}
+Calibration and identification, swarm robotics, reinforcement learning, sim-to-real, vibration-driven robots.
+\end{IEEEkeywords}
+
+\input{sections/01-introduction}
+\input{sections/02-related-work}
+\input{sections/03-robot-data}
+\input{sections/04-open-loop}
+\input{sections/05-downstream}
+\input{sections/06-discussion}
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\end{document}
